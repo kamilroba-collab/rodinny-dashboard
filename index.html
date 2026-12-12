@@ -311,7 +311,7 @@ function sampleCalendar(){
 var EVENTS=sampleCalendar(), selDay=0, CALSRC='ukázková data';
 (function(){ // jednorázový import adresy z odkazu #cal=...
   var m=location.hash.match(/^#cal=(.+)$/);
-  if(m){LS.set('calUrl',decodeURIComponent(m[1]));try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}}
+  if(m)LS.set('calUrl',decodeURIComponent(m[1])); // odkaz zůstává, aby fungoval i po přidání na plochu
 })();
 function guessWho(title,def){for(var k in CFG.people){var p=CFG.people[k];if(p.re&&p.re.test(title))return k}return def||'all'}
 function setEvents(list,src){
