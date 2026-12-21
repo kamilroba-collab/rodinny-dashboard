@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Doma">
 <meta name="theme-color" content="#eef1f5">
 <title>Rodinný dashboard</title>
-<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní, denní rozvrh po hodinách a ovládání chytré domácnosti. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, domácnost, noční režim a nastavení. Světlý, čistý vzhled podobný chytrým displejům.">
+<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní, denní rozvrh po hodinách a ovládání chytré domácnosti. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý, čistý vzhled podobný chytrým displejům.">
 <style>
 :root{
   --bg:#eef1f5;--card:#fff;--ink:#1b1f24;--mute:#6b7380;--line:#e3e7ec;
@@ -24,7 +24,9 @@ input{font:inherit;font-size:16px}
 
 /* boční lišta */
 #nav{width:72px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:4px}
-#nav button{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;color:var(--mute)}
+#nav button{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;color:var(--mute);position:relative}
+#nav .dot{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);display:none}
+#nav .dot.warn{display:block;background:#f2a71b}#nav .dot.bad{display:block;background:var(--now)}
 #nav button.act{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav .sp{flex:1}
@@ -45,6 +47,9 @@ h2 b{color:var(--ink);font-weight:600}
 #time{font-size:76px;font-weight:300;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #time small{font-size:30px;color:var(--mute);letter-spacing:0;margin-left:4px}
 #date{font-size:19px;margin-top:6px}
+#remind{margin-top:8px}
+#remind div{font-size:14px;padding:5px 9px;border-radius:9px;margin-top:5px;background:#f2f5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#remind b{font-weight:600}
 #date span{color:var(--mute)}
 #week{flex:1;min-height:0}
 #weather{flex:0 0 330px;margin-bottom:12px;padding:14px 18px 10px}
@@ -92,20 +97,6 @@ h2 b{color:var(--ink);font-weight:600}
 .allday{display:flex;flex-wrap:wrap;margin-bottom:6px}
 .allday span{font-size:13px;border-radius:8px;padding:2px 8px;margin:0 6px 4px 0}
 
-/* chytrá domácnost */
-.tiles{display:flex;flex-wrap:wrap;margin:-4px;align-content:flex-start;overflow-y:auto;flex:1}
-.tile{width:calc(50% - 8px);margin:4px;background:#f2f4f7;border-radius:14px;padding:8px 12px;text-align:left;display:flex;align-items:center;min-height:54px}
-.tile svg{width:28px;height:28px;flex:none;margin-right:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#8a929d}
-.tile b{display:block;font-size:14px;font-weight:600;line-height:1.2}
-.tile span{font-size:13px;color:var(--mute)}
-.tile.on{background:#fff4cc}
-.tile.on svg{color:#e0a400}
-.tile.thermo{justify-content:space-between;width:calc(100% - 8px)}
-.tile .pm{width:36px;height:36px;border-radius:50%;background:#fff;font-size:20px;line-height:36px;text-align:center;flex:none}
-.big .tile{width:calc(33.333% - 12px);margin:6px;min-height:96px;padding:16px 18px}
-.big .tile.thermo{width:calc(66.666% - 12px)}
-.big .tile b{font-size:17px}.big .tile svg{width:36px;height:36px}
-
 /* celoobrazovkové sekce */
 .full{flex:1}
 .wcols{flex:1;display:flex;margin:0 -4px}
@@ -122,12 +113,16 @@ h2 b{color:var(--ink);font-weight:600}
 .drow .n{width:110px}.drow .r{width:90px;color:var(--cold)}
 .bar{flex:1;height:8px;border-radius:4px;background:#eef1f5;position:relative;margin:0 12px}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--cold),var(--warm))}
-.ppl{flex:1;display:flex;margin:0 -6px}
-.pcol{flex:1;margin:0 6px;border-radius:14px;padding:14px;display:flex;flex-direction:column}
-.pcol h3{margin:0 0 10px;font-size:20px}
+.blist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-wrap:wrap;align-content:flex-start;margin:0 -5px}
+.blist .task{width:calc(50% - 10px);margin:0 5px 10px;background:#f4f6f8;min-height:58px;font-size:18px}
+.blist .task small{display:block;font-size:12px;color:var(--mute);text-decoration:none}
+.task span{flex:1}
+.blist .empty{width:100%;padding:30px 5px;font-size:17px;text-align:center}
+.mh{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:4px 0 4px}
 .task{display:flex;align-items:center;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;font-size:16px;text-align:left;width:100%}
 .task i{width:26px;height:26px;border-radius:50%;border:2px solid #c5cbd3;flex:none;margin-right:10px;position:relative}
 .task.done{color:var(--mute);text-decoration:line-through}
+.task.wait{opacity:.6}
 .task.done i{border-color:#2fa86b;background:#2fa86b}
 .task.done i:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mini{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -138,8 +133,22 @@ h2 b{color:var(--ink);font-weight:600}
 .task.sm{width:auto;background:#f4f6f8;padding:6px 10px 6px 6px;margin:2px 6px 4px 0;font-size:14px;border-radius:10px}
 .task.sm i{width:20px;height:20px;margin-right:6px}
 .task.sm.done i:after{left:5px;top:1px;width:5px;height:10px}
-.prog{font-size:14px;color:var(--mute);margin-top:auto}
 .set{max-width:640px}
+.cols{flex:1;display:flex;min-height:0;margin:0 -8px}
+.col{flex:1;margin:0 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.col h3{font-size:16px;margin:4px 0 8px}
+.row{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;background:#f4f6f8;margin-bottom:6px;font-size:16px}
+.row.sel{background:#e4ecfd;color:var(--acc)}
+.row small{display:block;font-size:13px;color:var(--mute)}
+.row.unread{font-weight:600}
+.chips{display:flex;flex-wrap:wrap}
+.chip{background:#f4f6f8;border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;font-size:16px}
+.chip.in{background:#e3f5ec;color:#1f7a4d}
+.chip.in:before{content:"✓ "}
+.para{font-size:15px;margin:0 0 10px;line-height:1.45}
+.stat{font-size:15px;padding:8px 0;border-top:1px solid var(--line);display:flex}
+.stat>span{width:150px;color:var(--mute);flex:none}
+.ok{color:#1f7a4d}.warn{color:#b86e00}.bad{color:var(--now)}
 .set label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
 .set input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f7f8fa}
 .btn{background:var(--acc);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;margin-top:10px}
@@ -161,10 +170,13 @@ h2 b{color:var(--ink);font-weight:600}
     <button data-v="cal" aria-label="Kalendář"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-v="wx" aria-label="Počasí"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><path d="M9 1v2M2 9h2M3.9 3.9l1.4 1.4M14.1 3.9l-1.4 1.4"/><path d="M8 20h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 20z"/></svg></button>
     <button data-v="tasks" aria-label="Úkoly"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></button>
-    <button data-v="smart" aria-label="Domácnost"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+    <button data-v="shop" aria-label="Nákup"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg></button>
+    <button data-v="meal" aria-label="Jídelníček"><svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></button>
+    <button data-v="house" aria-label="Dům"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
+    <button data-v="ideas" aria-label="Nápady"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
     <div class="sp"></div>
     <button id="nightBtn" aria-label="Noční režim"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
-    <button data-v="set" aria-label="Nastavení"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button data-v="set" aria-label="Nastavení"><i class="dot" id="statDot"></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
 
   <main id="main">
@@ -172,7 +184,7 @@ h2 b{color:var(--ink);font-weight:600}
     <section class="view on" id="v-home">
       <div id="home" style="display:flex;flex:1">
         <div id="colL">
-          <div class="card" id="clock"><div id="time">--:--</div><div id="date">&nbsp;</div></div>
+          <div class="card" id="clock"><div id="time">--:--</div><div id="date">&nbsp;</div><div id="remind"></div></div>
           <div class="card" id="week"><h2><b>Tento týden</b><span class="note" id="calNote"></span></h2><div class="wk" id="weekList"></div></div>
         </div>
         <div id="colR">
@@ -183,7 +195,7 @@ h2 b{color:var(--ink);font-weight:600}
           </div>
           <div id="bottom">
             <div class="card"><h2><b id="dayTitle">Dnes</b><span class="note" id="dayNote"></span></h2><div id="allDay" class="allday"></div><div class="dscroll" id="dScroll"><div class="dgrid" id="dGrid"></div></div></div>
-            <div class="card"><h2><b>Dnešní úkoly</b><span class="note" id="taskSum"></span></h2><div class="mini" id="miniTasks"></div></div>
+            <div class="card"><h2><b>Úkoly a nákup</b><span class="note" id="taskSum"></span></h2><div class="mini" id="miniTasks"></div></div>
           </div>
         </div>
       </div>
@@ -191,23 +203,30 @@ h2 b{color:var(--ink);font-weight:600}
 
     <section class="view" id="v-cal"><div class="card full"><h2><b>Kalendář na 7 dní</b><span class="note" id="calNote2"></span></h2><div class="wcols" id="wCols"></div></div></section>
     <section class="view" id="v-wx"><div class="card full fwx"><h2><b id="place2">Počasí</b><span class="note" id="wxNote2"></span></h2><div class="hchart" id="hChart2" style="min-height:220px"></div><div id="dRows" style="margin-top:8px"></div></div></section>
-    <section class="view" id="v-tasks"><div class="card full"><h2><b>Úkoly a rutiny na dnes</b><span class="note">ukázka, odškrtnutí se o půlnoci vynuluje</span></h2><div class="ppl" id="ppl"></div></div></section>
-    <section class="view" id="v-smart"><div class="card full"><h2><b>Chytrá domácnost</b><span class="note">ukázková zařízení, připraveno pro Home Assistant</span></h2><div class="tiles big" id="tilesBig"></div></div></section>
+    <section class="view" id="v-tasks"><div class="card full"><h2><b>Úkoly domácnosti</b><span class="note" id="note-task"></span></h2><div class="blist" id="list-task"></div></div></section>
+    <section class="view" id="v-shop"><div class="card full"><h2><b>Nákupní seznam</b><span class="note" id="note-shop"></span></h2><div class="blist" id="list-shop"></div></div></section>
+    <section class="view" id="v-meal"><div class="card full"><h2><b>Jídelníček a recepty</b><span class="note" id="note-meal"></span></h2><div class="cols">
+      <div class="col" id="mealDays"></div>
+      <div class="col"><h3 id="ingTitle">Suroviny</h3><p class="note" style="margin:-4px 0 8px">Klepnutím přidáš na nákupní seznam.</p><div class="chips" id="ingChips"></div><button class="btn" id="ingAll" style="margin-top:4px">Přidat vše do nákupu</button></div>
+    </div></div></section>
+    <section class="view" id="v-house"><div class="card full"><h2><b>Dům – pošta ke stavbě</b><span class="note" id="note-house"></span></h2><div class="cols">
+      <div class="col"><h3>Nové e-maily</h3><div id="mailList"></div></div>
+      <div class="col" id="digest"></div>
+    </div></div></section>
+    <section class="view" id="v-ideas"><div class="card full"><h2><b>Nápady</b><span class="note" id="note-idea"></span></h2><div class="blist" id="list-idea"></div></div></section>
     <section class="view" id="v-set"><div class="card full" style="overflow-y:auto"><div class="set">
-      <h2><b>Nastavení</b></h2>
+      <h2><b>Stav systému</b></h2>
+      <div id="statBox"></div>
+      <h2 style="margin-top:22px"><b>Nastavení</b></h2>
       <label for="city">Lokalita pro počasí</label>
       <div style="display:flex"><input id="city" placeholder="Např. Brno" autocomplete="off"><button class="btn" id="citySearch" style="margin:0 0 0 8px">Hledat</button></div>
       <div class="res" id="cityRes"></div>
       <p class="note" id="cityCur"></p>
       <label for="calUrl">Google Kalendář – adresa z Apps Scriptu (tajná, ukládá se jen v tomto iPadu)</label>
       <input id="calUrl" type="password" placeholder="https://script.google.com/macros/s/.../exec?key=...">
-      <label for="haUrl">Home Assistant – adresa (zatím nepoužito)</label>
-      <input id="haUrl" placeholder="http://homeassistant.local:8123">
-      <label for="haTok">Home Assistant – dlouhodobý token (zatím nepoužito)</label>
-      <input id="haTok" type="password" placeholder="vložit později">
       <button class="btn" id="saveSet">Uložit</button>
       <button class="btn g" id="reload" style="margin-left:8px">Obnovit stránku</button>
-      <p class="note" style="margin-top:18px">Nastavení se ukládá jen v tomto prohlížeči. Bez adresy kalendáře se ukazují ukázkové události. Členové rodiny se k událostem přiřazují podle jména v názvu (např. „Jáchym – fotbal“).</p>
+      <p class="note" style="margin-top:18px">Nastavení se ukládá jen v tomto prohlížeči. Bez adresy kalendáře se ukazují ukázkové události a úkoly. Ze stejné adresy se načítají i úkoly, nákupní seznam a nápady z Telegram bota; odškrtnutí tady se do bota propíše do minuty. Členové rodiny se k událostem přiřazují podle jména v názvu (např. „Jáchym – fotbal“).</p>
     </div></div></section>
   </main>
 </div>
@@ -273,7 +292,7 @@ function tick(){
 }
 var lastAuto=null;
 function minute(n){
-  drawNowLine();
+  drawNowLine();if(window.renderRemindHook)renderRemindHook();
   var h=n.getHours(), isN=CFG.nightFrom>CFG.nightTo?(h>=CFG.nightFrom||h<CFG.nightTo):(h>=CFG.nightFrom&&h<CFG.nightTo);
   if(isN!==lastAuto){lastAuto=isN;night(isN)}
   if(!same(n,tick.day||n)){location.reload();return}   // nový den = čerstvá stránka
@@ -319,7 +338,7 @@ function guessWho(title,def){var best=null,pos=1e9;for(var k in CFG.people){var 
 function setEvents(list,src){
   EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay}})
     .sort(function(a,b){return a.start-b.start});
-  CALSRC=src;renderWeek();renderDay();if(cur==='cal')renderCalFull();
+  CALSRC=src;renderWeek();renderDay();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
 }
 function loadCalendar(){
   var url=LS.get('calUrl','');if(!url){CALSRC='ukázková data';renderWeek();return}
@@ -328,9 +347,19 @@ function loadCalendar(){
   function fail(){if(done)return;done=true;clean();var c=LS.get('calCache',null);if(c)setEvents(c.events,'offline, poslední data');else{CALSRC='kalendář se nenačetl';renderWeek()}}
   window[cb]=function(d){if(done)return;done=true;clean();
     if(!d||d.error||!d.events){CALSRC='chyba: '+(d&&d.error||'neznámá');renderWeek();return}
-    LS.set('calCache',d);setEvents(d.events,'')};
+    LS.set('calCache',d);if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setEvents(d.events,'');if('bot' in d)setBot(d.bot)};
   sc.onerror=fail;setTimeout(fail,20000);
   sc.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb+'&_='+Date.now();
+  document.body.appendChild(sc);
+}
+function jsonp(params,ok,bad){
+  var url=LS.get('calUrl','');if(!url){bad();return}
+  var cb='jp'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script'),done=false;
+  function clean(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+  function fail(){if(done)return;done=true;clean();bad()}
+  window[cb]=function(d){if(done)return;done=true;clean();if(!d||d.error){bad();return}ok(d)};
+  sc.onerror=fail;setTimeout(fail,20000);
+  sc.src=url+(url.indexOf('?')<0?'?':'&')+params+'&callback='+cb+'&_='+Date.now();
   document.body.appendChild(sc);
 }
 function evOn(d){var s=addD(sod(new Date()),d),e=addD(s,1);return EVENTS.filter(function(x){return x.start<e&&x.end>s})}
@@ -462,79 +491,171 @@ function drawHourly(id,hours,step){
     '<path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" stroke="#f28c28" stroke-width="2.5" stroke-linejoin="round"/>'+dots+lab+'</svg>';
 }
 
-/* ====== CHYTRÁ DOMÁCNOST (ukázka, připraveno pro Home Assistant) ====== */
-var IC={
-  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
-  plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
-  therm:'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
-  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
-  blind:'<path d="M4 3h16M5 3v14M19 3v14M5 7h14M5 11h14M5 15h14M12 17v4"/>',
-  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  door:'<path d="M4 21h16M6 21V3h12v18"/><circle cx="15" cy="12" r="1"/>'
-};
-// entity = budoucí ID v Home Assistantu, např. light.obyvak
-var DEV=LS.get('dev',[
-  {id:'light.obyvak',n:'Obývák',ic:'bulb',on:true},
-  {id:'light.kuchyn',n:'Kuchyň',ic:'bulb',on:false},
-  {id:'light.detsky',n:'Dětský pokoj',ic:'bulb',on:false},
-  {id:'switch.vanocni',n:'Vánoční světýlka',ic:'plug',on:true},
-  {id:'climate.obyvak',n:'Topení',ic:'therm',t:21.5,thermo:true},
-  {id:'cover.zaluzie',n:'Žaluzie',ic:'blind',on:false,lbl:['Zavřené','Otevřené']},
-  {id:'lock.vchod',n:'Vchodové dveře',ic:'lock',on:true,lbl:['Odemčeno','Zamčeno']},
-  {id:'scene.noc',n:'Scéna Dobrou noc',ic:'moon',scene:true}
-]);
-function tileHtml(d,i){
-  if(d.thermo) return '<div class="tile thermo" data-i="'+i+'"><svg viewBox="0 0 24 24">'+IC[d.ic]+'</svg><div style="flex:1"><b>'+esc(d.n)+'</b><span>'+d.t.toFixed(1).replace('.',',')+' °C</span></div><button class="pm" data-a="-">−</button><button class="pm" data-a="+" style="margin-left:6px">+</button></div>';
-  var st=d.scene?'Spustit':(d.lbl?d.lbl[d.on?1:0]:(d.on?'Zapnuto':'Vypnuto'));
-  return '<button class="tile'+(d.on&&!d.scene?' on':'')+'" data-i="'+i+'"><svg viewBox="0 0 24 24">'+IC[d.ic]+'</svg><div><b>'+esc(d.n)+'</b><span>'+st+'</span></div></button>';
+/* ====== ÚKOLY, NÁKUP A NÁPADY Z TELEGRAM BOTA ======
+   Bot je každou minutu posílá do Apps Scriptu; dashboard je čte ze stejné adresy jako kalendář.
+   Klepnutí položku odškrtne; během 4 s jde klepnutím vrátit, pak se odešle do bota. */
+var KIND={task:{key:'tasks',title:'Úkoly',empty:'Žádné úkoly. Přidáš je v Telegramu: /ukol text'},
+          shop:{key:'shopping',title:'Nákup',empty:'Nákupní seznam je prázdný.'},
+          idea:{key:'ideas',title:'Nápady',empty:'Žádné nápady. Přidáš je v Telegramu: /napad text'}};
+function sampleBot(){return {sample:true,tasks:[{id:1,text:'Vynést koš',by:'Kamil'},{id:2,text:'Zalít kytky',by:'Bětka'},{id:3,text:'Objednat dřevo',by:'Kamil'}],
+  shopping:[{id:1,text:'mléko',by:'Bětka'},{id:2,text:'rohlíky',by:'Kamil'},{id:3,text:'banány',by:'Bětka'}],ideas:[{id:1,text:'Připomínat odvoz odpadu',by:'Kamil'}],
+  meal:{created:new Date().toISOString(),days:[{den:'Po',jidlo:'Kuřecí rizoto',recept_id:1},{den:'Út',jidlo:'Čočková polévka',recept_id:null},{den:'St',jidlo:'Palačinky',recept_id:2}],shopping:['kuřecí prsa','rýže','čočka','vejce','mouka']},
+  recipes:[{id:1,name:'Kuřecí rizoto',ingredients:['kuřecí prsa','rýže','cibule','hrášek']},{id:2,name:'Palačinky',ingredients:['mouka','mléko','vejce','džem']}],
+  mail:{ok:true,checked:Date.now()-6e5,expires:Date.now()+5*864e5,recent:[{from:'Stavební firma',subject:'Harmonogram prací na leden',ts:Date.now()-36e5,unread:true},{from:'Projektant',subject:'Úprava výkresu základů',ts:Date.now()-864e5,unread:false}],
+    digest:{ts:Date.now()-2*864e5,shrnuti:'Ukázka: stavební firma posílá harmonogram, projektant čeká na schválení výkresu.',terminy:[{popis:'Předání staveniště',datum:null,poznamka:''}],dulezite:[],ceka_na_odpoved:[{od:'Projektant',predmet:'Výkres základů',proc:'schválení změny'}],nabidky:[]}},
+  status:{version:'ukázka',started:Date.now()-864e5,calendar:true,mail:true},updated:Date.now()}}
+var BOT=LS.get('botCache',null)||sampleBot(), BOTNOTE='', PEND={};
+function setBot(b){BOT=b||{tasks:[],shopping:[],ideas:[],waiting:true};LS.set('botCache',b);BOTNOTE='';renderBot()}
+function botNote(){
+  if(BOT.sample)return 'ukázka – bez adresy v Nastavení';
+  if(BOTNOTE)return BOTNOTE;
+  if(BOT.waiting)return 'čeká se na první data z bota';
+  var m=Math.round((Date.now()-(BOT.updated||0))/60000);
+  return m>15?'bot neodpovídá '+(m>120?Math.round(m/60)+' h':m+' min'):'';
 }
-function renderTiles(){$('tilesBig').innerHTML=DEV.map(tileHtml).join('')}
-function onTile(e){
-  var el=e.target,a=null;
-  while(el&&el!==this){if(el.getAttribute('data-a'))a=el.getAttribute('data-a');if(el.getAttribute('data-i')!=null)break;el=el.parentNode}
-  if(!el||el===this)return;
-  var d=DEV[+el.getAttribute('data-i')];
-  if(d.thermo){if(!a)return;d.t=Math.round((d.t+(a==='+'?0.5:-0.5))*2)/2;haCall(d)}
-  else if(d.scene){DEV.forEach(function(x){if(/^light|^switch/.test(x.id))x.on=false;if(x.id.indexOf('lock')===0)x.on=true});haCall(d)}
-  else{d.on=!d.on;haCall(d)}
-  LS.set('dev',DEV);renderTiles();
-}
-$('tilesBig').addEventListener('click',onTile);
-/* Pozdější napojení: zavolá službu Home Assistantu přes REST API.
-   Zatím se nic neodesílá, dokud nejsou vyplněné adresa a token v Nastavení. */
-function haCall(d){
-  var ha=LS.get('ha',{});if(!ha.url||!ha.tok)return;
-  var dom=d.id.split('.')[0],svc;
-  if(d.thermo){svc='climate/set_temperature'}
-  else if(d.scene){svc='scene/turn_on'}
-  else if(dom==='lock'){svc='lock/'+(d.on?'lock':'unlock')}
-  else if(dom==='cover'){svc='cover/'+(d.on?'open_cover':'close_cover')}
-  else svc=dom+'/turn_'+(d.on?'on':'off');
-  var body={entity_id:d.id};if(d.thermo)body.temperature=d.t;
-  try{var x=new XMLHttpRequest();x.open('POST',ha.url.replace(/\/$/,'')+'/api/services/'+svc);x.setRequestHeader('Authorization','Bearer '+ha.tok);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify(body))}catch(e){}
-}
-
-/* ====== ÚKOLY A RUTINY (ukázka) ====== */
-var TASKS={tata:['Vynést koš','Zalít kytky'],mama:['Objednat nákup','Podepsat žákovskou'],jachym:['Ustlat postel','Úkoly do školy','Sbalit tašku'],adela:['Vyčistit zuby','Uklidit hračky','Cvičit klavír']};
-function todayKey(){var n=new Date();return 'done-'+n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()}
+function itemBtn(k,x,cls){var id=k+':'+x.id,p=PEND[id];
+  return '<button class="task'+cls+(p?' done':'')+'" data-t="'+id+'"><i></i><span>'+esc(x.text)+(cls?'':'<small>'+(p?'klepnutím vrátit':esc(x.by||''))+'</small>')+'</span></button>'}
 function renderTasks(){
-  var done=LS.get(todayKey(),{}),h='';
-  Object.keys(TASKS).forEach(function(k){var p=who(k),c=0;
-    h+='<div class="pcol" style="background:'+p.bg+'"><h3 style="color:'+p.c+'">'+p.name+'</h3>';
-    TASKS[k].forEach(function(t,i){var id=k+i,dn=!!done[id];if(dn)c++;h+='<button class="task'+(dn?' done':'')+'" data-t="'+id+'"><i></i>'+esc(t)+'</button>'});
-    h+='<div class="prog">Hotovo '+c+' z '+TASKS[k].length+'</div></div>'});
-  $('ppl').innerHTML=h;
-  var m='',all=0,dn=0;
-  Object.keys(TASKS).forEach(function(k){var p=who(k);
-    m+='<div class="mrow"><span class="who" style="background:'+p.bg+';color:'+p.c+'">'+p.name+'</span><div>';
-    TASKS[k].forEach(function(t,i){var id=k+i,d=!!done[id];all++;if(d)dn++;m+='<button class="task sm'+(d?' done':'')+'" data-t="'+id+'"><i></i>'+esc(t)+'</button>'});
-    m+='</div></div>'});
-  $('miniTasks').innerHTML=m;$('taskSum').textContent=dn+' z '+all+' hotovo';
+  Object.keys(KIND).forEach(function(k){
+    var L=BOT[KIND[k].key]||[];
+    $('list-'+k).innerHTML=L.length?L.map(function(x){return itemBtn(k,x,'')}).join(''):'<div class="empty">'+KIND[k].empty+'</div>';
+    $('note-'+k).textContent=botNote();
+  });
+  var m='',T=BOT.tasks||[],S=BOT.shopping||[];
+  m+='<div class="mh">Úkoly</div>'+(T.length?'<div>'+T.map(function(x){return itemBtn('task',x,' sm')}).join('')+'</div>':'<div class="empty">Nic</div>');
+  m+='<div class="mh" style="margin-top:10px">Nákup</div>'+(S.length?'<div>'+S.map(function(x){return itemBtn('shop',x,' sm')}).join('')+'</div>':'<div class="empty">Nic</div>');
+  $('miniTasks').innerHTML=m;
+  $('taskSum').textContent=botNote()||(T.length+' úkolů · '+S.length+' k nákupu');
 }
 function onTask(e){var el=e.target;while(el&&el!==this&&!el.getAttribute('data-t'))el=el.parentNode;if(!el||el===this)return;
-  var k=todayKey(),d=LS.get(k,{}),id=el.getAttribute('data-t');d[id]=!d[id];LS.set(k,d);renderTasks()}
-$('ppl').addEventListener('click',onTask);$('miniTasks').addEventListener('click',onTask);
+  var id=el.getAttribute('data-t');if(/:0$/.test(id))return;   // právě přidané, bot ho ještě nezapsal
+  if(PEND[id]){clearTimeout(PEND[id]);delete PEND[id];renderTasks();return}   // vrátit
+  PEND[id]=setTimeout(function(){sendDone(id)},4000);renderTasks();
+}
+function sendDone(id){
+  var a=id.split(':'),k=a[0],n=+a[1],L=BOT[KIND[k].key]||[];
+  BOT[KIND[k].key]=L.filter(function(x){return x.id!==n});delete PEND[id];
+  if(!BOT.sample){LS.set('botCache',BOT);
+    jsonp('action=done&type='+k+'&id='+n,function(d){if(d&&d.bot)setBot(d.bot)},function(){BOTNOTE='odškrtnutí se neodeslalo, zkus znovu';BOT[KIND[k].key]=L;renderBot()});}
+  renderBot();
+}
+var lists=['miniTasks','list-task','list-shop','list-idea'];
+for(var li=0;li<lists.length;li++)$(lists[li]).addEventListener('click',onTask);
+function loadBot(){
+  if(!LS.get('calUrl',''))return;
+  for(var k in PEND)return;   // neobnovovat uprostřed odškrtávání
+  jsonp('only=bot',function(d){if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setBot(d.bot)},function(){BOTNOTE='offline, poslední data';renderBot()});
+}
+
+/* ====== JÍDELNÍČEK A RECEPTY (z bota: /jidelnicek, /recepty) ====== */
+var MEALSEL=null; // null = suroviny z jídelníčku, jinak id receptu
+function recipeById(id){var R=BOT.recipes||[];for(var i=0;i<R.length;i++)if(R[i].id===id)return R[i];return null}
+function onList(t){t=t.toLowerCase();return (BOT.shopping||[]).some(function(x){return x.text.toLowerCase()===t})}
+function ingList(){
+  if(MEALSEL!=null){var r=recipeById(MEALSEL);return {title:r?r.name+(r.portions?' · '+r.portions+(r.portions===1?' porce':r.portions<5?' porce':' porcí'):''):'Recept',items:r?r.ingredients:[]}}
+  return {title:'Suroviny na jídelníček',items:(BOT.meal&&BOT.meal.shopping)||[]};
+}
+function renderMeal(){
+  var M=BOT.meal,R=BOT.recipes||[],h='<h3>Jídelníček</h3>';
+  if(M&&M.days&&M.days.length){
+    h+='<button class="row'+(MEALSEL==null?' sel':'')+'" data-r="">Suroviny na celý jídelníček</button>';
+    M.days.forEach(function(d){var r=d.recept_id!=null&&recipeById(d.recept_id);
+      h+='<button class="row'+(r&&MEALSEL===r.id?' sel':'')+'"'+(r?' data-r="'+r.id+'"':'')+'><small>'+esc(d.den)+'</small>'+esc(d.jidlo)+'</button>'});
+  }else h+='<p class="empty">Zatím žádný jídelníček. V Telegramu napiš /jidelnicek.</p>';
+  h+='<h3 style="margin-top:16px">Recepty</h3>';
+  h+=R.length?R.map(function(r){return '<button class="row'+(MEALSEL===r.id?' sel':'')+'" data-r="'+r.id+'">'+esc(r.name)+'</button>'}).join(''):'<p class="empty">Zatím žádné recepty. Pošli botovi fotku jídla nebo „recept: …“.</p>';
+  $('mealDays').innerHTML=h;
+  var I=ingList();$('ingTitle').textContent=I.title;
+  $('ingChips').innerHTML=I.items.length?I.items.map(function(t,i){return '<button class="chip'+(onList(t)?' in':'')+'" data-i="'+i+'">'+esc(t)+'</button>'}).join(''):'<p class="empty">Nic k přidání.</p>';
+  $('ingAll').style.display=I.items.length?'':'none';
+  $('note-meal').textContent=botNote()||(M&&M.created?'jídelníček z '+fmtDate(new Date(M.created)):'');
+}
+$('mealDays').addEventListener('click',function(e){var el=e.target;while(el&&el!==this&&el.getAttribute('data-r')==null)el=el.parentNode;if(!el||el===this)return;
+  var v=el.getAttribute('data-r');MEALSEL=v===''?null:+v;renderMeal()});
+function addShop(t){
+  if(onList(t))return;
+  BOT.shopping=(BOT.shopping||[]).concat([{id:0,text:t,by:'dashboard'}]);renderBot();
+  if(BOT.sample)return;
+  jsonp('action=add&text='+encodeURIComponent(t),function(d){if(d&&d.bot)setBot(d.bot)},function(){BOTNOTE='přidání se neodeslalo, zkus znovu';renderBot()});
+}
+$('ingChips').addEventListener('click',function(e){var k=e.target.getAttribute('data-i');if(k==null)return;addShop(ingList().items[+k])});
+$('ingAll').addEventListener('click',function(){var L=ingList().items.filter(function(t){return !onList(t)}),i=0;
+  (function next(){if(i<L.length){addShop(L[i++]);setTimeout(next,700)}})()});
+
+/* ====== DŮM: POŠTA KE STAVBĚ (jen čtení, bot posílá hlavičky a poslední souhrn) ====== */
+function fmtDate(d){return d.getDate()+'. '+(d.getMonth()+1)+'.'}
+function fmtWhen(ms){var d=new Date(ms),t=sod(new Date()),x=Math.round((sod(d)-t)/864e5);
+  return (x===0?'dnes':x===-1?'včera':x===1?'zítra':DS[d.getDay()]+' '+fmtDate(d))+' '+hm(d)}
+function pDate(s){return s?pTime(String(s).slice(0,16)):null}
+function renderHouse(){
+  var M=BOT.mail,h='';
+  if(!M){$('mailList').innerHTML='<p class="empty">Pošta není v botovi zapnutá.</p>';$('digest').innerHTML='';$('note-house').textContent=botNote();return}
+  var R=M.recent||[];
+  h=R.length?R.map(function(m){return '<div class="row'+(m.unread?' unread':'')+'"><small>'+esc(m.from)+' · '+fmtWhen(m.ts)+'</small>'+esc(m.subject)+'</div>'}).join(''):'<p class="empty">Za poslední týden nic.</p>';
+  $('mailList').innerHTML=h;
+  var D=M.digest,g='';
+  if(!D)g='<h3>Souhrn</h3><p class="empty">Souhrn přijde v pátek v 10:00, nebo napiš botovi /posta.</p>';
+  else{
+    g='<h3>Souhrn z '+fmtWhen(D.ts)+'</h3><p class="para">'+esc(D.shrnuti||'')+'</p>';
+    var T=(D.terminy||[]).filter(function(x){var d=pDate(x.datum);return !d||d>=sod(new Date())});
+    if(T.length)g+='<h3>Termíny a lhůty</h3>'+T.map(function(x){var d=pDate(x.datum);return '<div class="row"><small>'+(d?fmtWhen(d.getTime()):'datum neznámé')+'</small>'+esc(x.popis)+(x.poznamka?' – '+esc(x.poznamka):'')+'</div>'}).join('');
+    if((D.dulezite||[]).length)g+='<h3>Důležité</h3>'+D.dulezite.map(function(x){return '<div class="row"><small>'+esc(x.od)+' · '+esc(x.predmet)+'</small>'+esc(x.vec)+'</div>'}).join('');
+    if((D.ceka_na_odpoved||[]).length)g+='<h3>Čeká na odpověď</h3>'+D.ceka_na_odpoved.map(function(x){return '<div class="row"><small>'+esc(x.od)+' · '+esc(x.predmet)+'</small>'+esc(x.proc)+'</div>'}).join('');
+    if((D.nabidky||[]).length)g+='<h3>Nabídky</h3>'+D.nabidky.map(function(x){return '<div class="row"><small>'+esc(x.dodavatel)+(x.platnost?' · platí '+esc(x.platnost):'')+'</small>'+esc(x.predmet)+', '+esc(x.cena_podminky)+'</div>'}).join('');
+  }
+  $('digest').innerHTML=g;
+  $('note-house').textContent=botNote()||(M.ok===false?'pošta: '+M.error:M.checked?'kontrola '+fmtWhen(M.checked):'');
+}
+
+/* ====== PŘIPOMÍNKY A ODPOČTY (kalendář, narozeniny, termíny k domu) ====== */
+var BDAYS=LS.get('bdays',[]);
+function ago(min){return min<60?min+' min':Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':'')}
+function renderRemind(){
+  var now=new Date(),t=sod(now),L=[];
+  EVENTS.forEach(function(e){
+    if(e.allDay){if(same(e.start,addD(t,1)))L.push({o:2,h:'<b>zítra</b> · '+esc(e.title),w:e.who});return}
+    var m=Math.round((e.start-now)/60000);
+    if(m>=0&&m<=180&&same(e.start,now))L.push({o:1,h:'<b>za '+ago(m)+'</b> · '+esc(e.title),w:e.who});
+    else if(m<0&&e.end>now&&m>-180)L.push({o:0,h:'<b>teď</b> · '+esc(e.title),w:e.who});
+  });
+  BDAYS.forEach(function(b){var a=b.date.split('-'),y=now.getFullYear(),d=new Date(y,a[1]-1,+a[2]);if(d<t)d=new Date(++y,a[1]-1,+a[2]);
+    var n=Math.round((d-t)/864e5),age=y-(+a[0]);if(n>30||age<1)return;
+    L.push({o:n?3:-1,h:'🎂 '+(n?'<b>'+esc(b.name)+'</b> má narozeniny za '+n+' '+(n===1?'den':n<5?'dny':'dní'):'Dnes má <b>'+esc(b.name)+'</b> narozeniny')+' ('+age+' '+(age===1?'rok':age<5?'roky':'let')+')',w:b.who})});
+  var D=BOT.mail&&BOT.mail.digest;
+  ((D&&D.terminy)||[]).forEach(function(x){var d=pDate(x.datum);if(!d)return;var n=Math.round((sod(d)-t)/864e5);
+    if(n>=0&&n<=7)L.push({o:4,h:'<b>Dům '+(n===0?'dnes':n===1?'zítra':'za '+n+' dny')+'</b> · '+esc(x.popis),w:'all'})});
+  var S=sysState();if(S.mailWarn)L.push({o:1.5,h:'⚠️ '+esc(S.mailWarn),w:'all'});
+  L.sort(function(a,b){return a.o-b.o});
+  $('remind').innerHTML=L.slice(0,4).map(function(x){var p=who(x.w);return '<div style="background:'+p.bg+';color:'+p.c+'">'+x.h+'</div>'}).join('');
+}
+
+/* ====== STAV SYSTÉMU (bot na ZBooku, pošta, kalendář) ====== */
+function sysState(){
+  var r={level:'',rows:[],mailWarn:''};if(BOT.sample||!LS.get('calUrl','')){r.rows.push(['Bot','<span class="warn">bez adresy v Nastavení</span>']);return r}
+  var m=Math.round((Date.now()-(BOT.updated||0))/60000),S=BOT.status||{};
+  if(BOT.waiting){r.level='bad';r.rows.push(['Bot na ZBooku','<span class="bad">zatím se neozval</span>'])}
+  else{var bad=m>15;if(bad)r.level='bad';
+    r.rows.push(['Bot na ZBooku',bad?'<span class="bad">neodpovídá '+ago(m)+' – je ZBook zapnutý a na Wi-Fi?</span>':'<span class="ok">běží</span> · ozval se před '+(m<1?'chvílí':ago(m))]);
+    if(S.started)r.rows.push(['Spuštěn',fmtWhen(S.started)+(S.version?' · verze '+esc(S.version):'')]);
+    r.rows.push(['Kalendář bota',S.calendar?'<span class="ok">zapisuje do Google Kalendáře</span>':'vypnutý']);}
+  var M=BOT.mail;
+  if(M){var x='';
+    if(M.ok===false){x='<span class="bad">'+esc(M.error||'chyba')+'</span>';r.mailWarn='Pošta k domu: '+(M.error||'chyba');r.level=r.level||'warn'}
+    else x=M.ok?'<span class="ok">funguje</span>':'čeká na první kontrolu';
+    if(M.checked)x+=' · kontrola '+fmtWhen(M.checked);
+    r.rows.push(['Pošta k domu',x]);
+    if(M.expires){var dd=Math.round((sod(new Date(M.expires))-sod(new Date()))/864e5),e=new Date(M.expires),cls=dd<=2?'warn':'';
+      r.rows.push(['Přihlášení k poště','<span class="'+cls+'">vyprší '+DN[e.getDay()]+' '+fmtDate(e)+(dd>=0?' (za '+dd+' '+(dd===1?'den':dd<5?'dny':'dní')+')':' (už vypršelo)')+'</span>'+(dd<=2?' – napiš Claudovi „obnov přihlášení k poště“':'')]);
+      if(dd<=2&&!r.mailWarn){r.mailWarn='Přihlášení k poště vyprší '+(dd<=0?'dnes':dd===1?'zítra':'za '+dd+' dny');r.level=r.level||'warn'}}
+  }else if(BOT.status)r.rows.push(['Pošta k domu','vypnutá']);
+  r.rows.push(['Kalendář na iPadu',CALSRC?esc(CALSRC):'<span class="ok">načtený</span>']);
+  return r;
+}
+function renderStatus(){var S=sysState();
+  $('statDot').className='dot'+(S.level?' '+S.level:'');
+  $('statBox').innerHTML=S.rows.map(function(r){return '<div class="stat"><span>'+r[0]+'</span><div>'+r[1]+'</div></div>'}).join('');
+}
+function renderBot(){renderTasks();renderMeal();renderHouse();renderRemind();renderStatus()}
 
 /* ====== NAVIGACE ====== */
 var cur='home';
@@ -545,7 +666,7 @@ function show(v){
   if(v==='wx')drawHourly('hChart2',48,3);
   if(v==='home'){drawHourly('hChart',24,3);drawNowLine(true)}
   if(v==='cal')renderCalFull();
-  if(v==='tasks')renderTasks();
+  if(v==='tasks'||v==='shop'||v==='ideas'||v==='meal'||v==='house'||v==='set')renderBot();
   if(v==='set')fillSet();
   clearTimeout(show.t);if(v!=='home')show.t=setTimeout(function(){show('home')},3*60*1000); // po 3 min zpět domů
 }
@@ -555,7 +676,7 @@ function night(on){$('night').className=on?'on':''}
 $('night').addEventListener('click',function(){night(false)});
 
 /* ====== NASTAVENÍ ====== */
-function fillSet(){var ha=LS.get('ha',{});$('calUrl').value=LS.get('calUrl','');$('haUrl').value=ha.url||'';$('haTok').value=ha.tok||'';$('cityCur').textContent='Aktuálně: '+CFG.place.name+' ('+CFG.place.lat.toFixed(2)+', '+CFG.place.lon.toFixed(2)+')'}
+function fillSet(){$('calUrl').value=LS.get('calUrl','');$('cityCur').textContent='Aktuálně: '+CFG.place.name+' ('+CFG.place.lat.toFixed(2)+', '+CFG.place.lon.toFixed(2)+')'}
 $('citySearch').addEventListener('click',function(){
   var q=$('city').value.trim();if(!q)return;
   var x=new XMLHttpRequest();x.open('GET','https://geocoding-api.open-meteo.com/v1/search?count=6&language=cs&name='+encodeURIComponent(q));
@@ -566,14 +687,16 @@ $('citySearch').addEventListener('click',function(){
   x.onerror=function(){$('cityRes').innerHTML='<p class="note">Hledání se nepodařilo (bez připojení nebo blokováno v náhledu).</p>'};
   x.send();
 });
-$('saveSet').addEventListener('click',function(){LS.set('ha',{url:$('haUrl').value.trim(),tok:$('haTok').value.trim()});var cu=$('calUrl').value.trim();if(cu!==LS.get('calUrl','')){LS.set('calUrl',cu);loadCalendar()}this.textContent='Uloženo';var b=this;setTimeout(function(){b.textContent='Uložit'},1500)});
+$('saveSet').addEventListener('click',function(){var cu=$('calUrl').value.trim();if(cu!==LS.get('calUrl','')){LS.set('calUrl',cu);loadCalendar()}this.textContent='Uloženo';var b=this;setTimeout(function(){b.textContent='Uložit'},1500)});
 $('reload').addEventListener('click',function(){location.reload()});
 
 /* ====== START ====== */
-renderWeek();renderDay();renderTiles();renderTasks();tick();
+if(!LS.get('calUrl',''))BOT=sampleBot();
+renderWeek();renderDay();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
 setInterval(tick,1000);
 loadWeather();setInterval(loadWeather,15*60*1000);
 loadCalendar();setInterval(loadCalendar,10*60*1000);
+setInterval(loadBot,60*1000);
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){drawHourly('hChart',24,3);if(cur==='wx')drawHourly('hChart2',48,3)},200)});
 })();
 </script>
