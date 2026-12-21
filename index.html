@@ -550,7 +550,7 @@ var MEALSEL=null; // null = suroviny z jídelníčku, jinak id receptu
 function recipeById(id){var R=BOT.recipes||[];for(var i=0;i<R.length;i++)if(R[i].id===id)return R[i];return null}
 function onList(t){t=t.toLowerCase();return (BOT.shopping||[]).some(function(x){return x.text.toLowerCase()===t})}
 function ingList(){
-  if(MEALSEL!=null){var r=recipeById(MEALSEL);return {title:r?r.name:'Recept',items:r?r.ingredients:[]}}
+  if(MEALSEL!=null){var r=recipeById(MEALSEL);return {title:r?r.name+(r.portions?' · '+r.portions+(r.portions===1?' porce':r.portions<5?' porce':' porcí'):''):'Recept',items:r?r.ingredients:[]}}
   return {title:'Suroviny na jídelníček',items:(BOT.meal&&BOT.meal.shopping)||[]};
 }
 function renderMeal(){
