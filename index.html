@@ -224,7 +224,7 @@ var CFG = {
   nightFrom:22, nightTo:6,        // automatický noční režim
   people:{                        // členové rodiny; re = podle jména v názvu události
     tata:{name:'Táta',c:'#a87900',dot:'#f2c200',bg:'#fff3c4',re:/kamil|táta|tata/i},
-    mama:{name:'Mamka',c:'#0b8f8a',dot:'#16b8b0',bg:'#d8f3f1',re:/bětk|betk|mamk|máma|mama/i},
+    mama:{name:'Mamka',c:'#0b8f8a',dot:'#16b8b0',bg:'#d8f3f1',re:/bětk|betk|bětu|betu|bětc|betc|mamk|máma|mama/i},
     jachym:{name:'Jáchym',c:'#7a4a24',dot:'#8b5a2b',bg:'#f0e4d8',re:/jáchym|jachym/i},
     adela:{name:'Adélka',c:'#d42a2a',dot:'#e03131',bg:'#fde2e2',re:/adél|adel/i},
     all:{name:'Všichni',c:'#5b5fc7',dot:'#6c70d6',bg:'#e8e8fa'}
@@ -313,7 +313,9 @@ var EVENTS=sampleCalendar(), selDay=0, CALSRC='ukázková data';
   var m=location.hash.match(/^#cal=(.+)$/);
   if(m)LS.set('calUrl',decodeURIComponent(m[1])); // odkaz zůstává, aby fungoval i po přidání na plochu
 })();
-function guessWho(title,def){for(var k in CFG.people){var p=CFG.people[k];if(p.re&&p.re.test(title))return k}return def||'all'}
+// Přiřazení podle jména v názvu. Vyhrává jméno, které je v názvu nejdřív,
+// takže „Bětuška/mamka - zavolat Kamilovi“ patří mamce, ne tátovi.
+function guessWho(title,def){var best=null,pos=1e9;for(var k in CFG.people){var p=CFG.people[k];if(!p.re)continue;var m=title.match(p.re);if(m&&m.index<pos){pos=m.index;best=k}}return best||def||'all'}
 function setEvents(list,src){
   EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay}})
     .sort(function(a,b){return a.start-b.start});
