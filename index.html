@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Doma">
 <meta name="theme-color" content="#eef1f5">
 <title>Rodinný dashboard</title>
-<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní, denní rozvrh po hodinách a ovládání chytré domácnosti. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý a tmavý vzhled, který se přepíná podle západu slunce.">
+<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní a pravidelné úkoly na dnešek a zítřek. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, pravidelné úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý a tmavý vzhled, který se přepíná podle západu slunce.">
 <style>
 :root{
   --bg:#eef1f5;--card:#fff;--ink:#1b1f24;--mute:#6b7380;--line:#e3e7ec;
@@ -81,7 +81,7 @@ h2 b{color:var(--ink);font-weight:600}
 /* týden */
 .wk{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;margin:0 -6px}
 .wd{padding:7px 6px;border-radius:12px}
-.wd.sel{background:var(--sel)}
+.wd.today{background:var(--sel)}
 .wd h3{margin:0 0 3px;font-size:14px;font-weight:600}
 .wd h3 span{color:var(--mute);font-weight:400}
 .wd.today h3{color:var(--acc)}
@@ -106,17 +106,22 @@ h2 b{color:var(--ink);font-weight:600}
 .day .mx{font-weight:600}.day .mn{color:var(--mute);margin-left:4px}
 .day.t0 .dn{color:var(--acc);font-weight:600}
 
-/* den po hodinách */
-.dscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
-.dgrid{position:relative;margin-left:44px}
-.hr{position:absolute;left:-44px;right:0;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.hr span{position:absolute;top:-8px;left:0;background:var(--card);padding-right:4px}
-.blk{position:absolute;left:4px;right:4px;border-radius:9px;padding:4px 8px;font-size:13px;overflow:hidden;line-height:1.25}
-.blk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nowl{position:absolute;left:-6px;right:0;border-top:2px solid var(--now);z-index:2}
-.nowl:before{content:"";position:absolute;left:-4px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--now)}
-.allday{display:flex;flex-wrap:wrap;margin-bottom:6px}
-.allday span{font-size:13px;border-radius:8px;padding:2px 8px;margin:0 6px 4px 0}
+/* pravidelné úkoly */
+.reg{display:flex;align-items:center;width:100%;text-align:left;border-radius:12px;padding:9px 12px 9px 9px;margin-bottom:6px;font-size:16px}
+.reg i{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;flex:none;margin-right:10px;position:relative}
+.reg span{flex:1}
+.reg small{font-size:13px;margin-left:8px}
+.reg.done{opacity:.55}.reg.done span{text-decoration:line-through}
+.reg.done i{border-color:var(--goodfill);background:var(--goodfill)}
+.reg.done i:after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#regHome h3{font-size:14px;font-weight:600;margin:0 0 6px}
+#regHome h3 span{color:var(--mute);font-weight:400}
+#regHome .empty{margin-bottom:6px}
+#regHome h3+*~h3{margin-top:12px}
+.rrow{display:flex;align-items:center;background:var(--soft);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:16px}
+.rrow em{font-style:normal;color:var(--mute);font-size:14px;width:86px;flex:none}
+.rrow span{flex:1}
+.rrow small{font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px;margin-left:8px}
 
 /* celoobrazovkové sekce */
 .full{flex:1}
@@ -194,6 +199,7 @@ h2 b{color:var(--ink);font-weight:600}
     <button data-v="cal" aria-label="Kalendář"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-v="wx" aria-label="Počasí"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><path d="M9 1v2M2 9h2M3.9 3.9l1.4 1.4M14.1 3.9l-1.4 1.4"/><path d="M8 20h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 20z"/></svg></button>
     <button data-v="tasks" aria-label="Úkoly"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></button>
+    <button data-v="reg" aria-label="Pravidelné úkoly"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
     <button data-v="shop" aria-label="Nákup"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg></button>
     <button data-v="meal" aria-label="Jídelníček"><svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></button>
     <button data-v="house" aria-label="Dům"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
@@ -218,7 +224,7 @@ h2 b{color:var(--ink);font-weight:600}
             <div class="days" id="wDays"></div>
           </div>
           <div id="bottom">
-            <div class="card"><h2><b id="dayTitle">Dnes</b><span class="note" id="dayNote"></span></h2><div id="allDay" class="allday"></div><div class="dscroll" id="dScroll"><div class="dgrid" id="dGrid"></div></div></div>
+            <div class="card"><h2><b>Pravidelné úkoly</b><span class="note" id="regNote"></span></h2><div class="mini" id="regHome"></div></div>
             <div class="card"><h2><b>Úkoly a nákup</b><span class="note" id="taskSum"></span></h2><div class="mini" id="miniTasks"></div></div>
           </div>
         </div>
@@ -228,6 +234,7 @@ h2 b{color:var(--ink);font-weight:600}
     <section class="view" id="v-cal"><div class="card full"><h2><b>Kalendář na 7 dní</b><span class="note" id="calNote2"></span></h2><div class="wcols" id="wCols"></div></div></section>
     <section class="view" id="v-wx"><div class="card full fwx"><h2><b id="place2">Počasí</b><span class="note" id="wxNote2"></span></h2><div class="hchart" id="hChart2" style="min-height:220px"></div><div id="dRows" style="margin-top:8px"></div></div></section>
     <section class="view" id="v-tasks"><div class="card full"><h2><b>Úkoly domácnosti</b><span class="note" id="note-task"></span></h2><div class="blist" id="list-task"></div></div></section>
+    <section class="view" id="v-reg"><div class="card full"><h2><b>Pravidelné úkoly</b><span class="note" id="note-reg"></span></h2><div class="cols" id="regAll"></div></div></section>
     <section class="view" id="v-shop"><div class="card full"><h2><b>Nákupní seznam</b><span class="note" id="note-shop"></span></h2><div class="blist" id="list-shop"></div></div></section>
     <section class="view" id="v-meal"><div class="card full"><h2><b>Jídelníček a recepty</b><span class="note" id="note-meal"></span></h2><div class="cols">
       <div class="col" id="mealDays"></div>
@@ -266,7 +273,6 @@ h2 b{color:var(--ink);font-weight:600}
 /* ====== KONFIGURACE ====== */
 var CFG = {
   place:{name:'Praha',lat:50.0880,lon:14.4208},
-  dayStart:6, dayEnd:22,          // rozsah denního kalendáře
   nightFrom:22, nightTo:6,        // automatický noční režim
   people:{                        // členové rodiny; barvy jsou v CSS nahoře (světlé i tmavé); re = podle jména v názvu události
     tata:{name:'Táta',c:'var(--tata)',dot:'var(--tata-dot)',bg:'var(--tata-bg)',re:/kamil|táta|tata/i},
@@ -334,7 +340,7 @@ function tick(){
 var lastAuto=null;
 function minute(n){
   applyTheme();
-  drawNowLine();if(window.renderRemindHook)renderRemindHook();
+  if(window.renderRemindHook)renderRemindHook();
   var h=n.getHours(), isN=CFG.nightFrom>CFG.nightTo?(h>=CFG.nightFrom||h<CFG.nightTo):(h>=CFG.nightFrom&&h<CFG.nightTo);
   if(isN!==lastAuto){lastAuto=isN;night(isN)}
   if(!same(n,tick.day||n)){location.reload();return}   // nový den = čerstvá stránka
@@ -369,7 +375,7 @@ function sampleCalendar(){
   E.sort(function(a,b){return a.start-b.start});
   return E;
 }
-var EVENTS=sampleCalendar(), selDay=0, CALSRC='ukázková data';
+var EVENTS=sampleCalendar(), CALSRC='ukázková data';
 (function(){ // jednorázový import adresy z odkazu #cal=...
   var m=location.hash.match(/^#cal=(.+)$/);
   if(m)LS.set('calUrl',decodeURIComponent(m[1])); // odkaz zůstává, aby fungoval i po přidání na plochu
@@ -380,7 +386,7 @@ function guessWho(title,def){var best=null,pos=1e9;for(var k in CFG.people){var 
 function setEvents(list,src){
   EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay}})
     .sort(function(a,b){return a.start-b.start});
-  CALSRC=src;renderWeek();renderDay();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
+  CALSRC=src;renderWeek();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
 }
 function loadCalendar(){
   var url=LS.get('calUrl','');if(!url){CALSRC='ukázková data';renderWeek();return}
@@ -411,7 +417,7 @@ function renderWeek(){
   var h='',t=sod(new Date());
   for(var d=0;d<7;d++){
     var day=addD(t,d),L=evOn(d);
-    h+='<div class="wd'+(d===0?' today':'')+(d===selDay?' sel':'')+'" data-d="'+d+'"><h3>'+(d===0?'Dnes':d===1?'Zítra':DN[day.getDay()].charAt(0).toUpperCase()+DN[day.getDay()].slice(1))+' <span>'+day.getDate()+'. '+(day.getMonth()+1)+'.</span></h3>';
+    h+='<div class="wd'+(d===0?' today':'')+'"><h3>'+(d===0?'Dnes':d===1?'Zítra':DN[day.getDay()].charAt(0).toUpperCase()+DN[day.getDay()].slice(1))+' <span>'+day.getDate()+'. '+(day.getMonth()+1)+'.</span></h3>';
     if(!L.length) h+='<div class="empty">Nic naplánováno</div>';
     L.forEach(function(e){var p=who(e.who);h+='<div class="ev"><i style="background:'+(p.dot||p.c)+'"></i><em>'+(e.allDay?'celý':hm(e.start))+'</em><b>'+esc(e.title)+'</b></div>'});
     h+='</div>';
@@ -419,42 +425,6 @@ function renderWeek(){
   $('weekList').innerHTML=h;
   $('calNote').textContent=CALSRC;
 }
-$('weekList').addEventListener('click',function(e){
-  var el=e.target;while(el&&el!==this&&!el.getAttribute('data-d'))el=el.parentNode;
-  if(!el||el===this)return;
-  selDay=+el.getAttribute('data-d');renderWeek();renderDay();
-});
-
-var HPX=44;
-function renderDay(){
-  var t=addD(sod(new Date()),selDay),L=evOn(selDay);
-  $('dayTitle').textContent=selDay===0?'Dnes po hodinách':(selDay===1?'Zítra':DN[t.getDay()].charAt(0).toUpperCase()+DN[t.getDay()].slice(1))+' '+t.getDate()+'. '+(t.getMonth()+1)+'.';
-  $('dayNote').textContent=selDay?'zpět na dnešek klepnutím na Dnes':'';
-  $('allDay').innerHTML=L.filter(function(e){return e.allDay}).map(function(e){var p=who(e.who);return '<span style="background:'+p.bg+';color:'+p.c+'">'+esc(e.title)+'</span>'}).join('');
-  var h='',S=CFG.dayStart,N=CFG.dayEnd;
-  for(var i=S;i<=N;i++) h+='<div class="hr" style="top:'+((i-S)*HPX)+'px"><span>'+i+':00</span></div>';
-  var timed=L.filter(function(e){return !e.allDay});
-  // jednoduché rozdělení překrývajících se událostí do sloupců
-  var cols=[];timed.forEach(function(e){var c=0;while(cols[c]&&cols[c]>e.start)c++;cols[c]=e.end;e._c=c});
-  timed.forEach(function(e){
-    var p=who(e.who),a=Math.max(S,e.start.getHours()+e.start.getMinutes()/60),b=Math.min(N,e.end.getHours()+e.end.getMinutes()/60||24);
-    if(b<=a)return;
-    var over=timed.filter(function(o){return o!==e&&o.start<e.end&&o.end>e.start}).length;
-    var w=over?50:100,l=over?e._c*50:0;
-    h+='<div class="blk" style="top:'+((a-S)*HPX+1)+'px;height:'+Math.max(20,(b-a)*HPX-3)+'px;left:calc('+l+'% + 4px);width:calc('+w+'% - 8px);right:auto;background:'+p.bg+';color:'+p.c+'"><b>'+esc(e.title)+'</b>'+hm(e.start)+'–'+hm(e.end)+' · '+p.name+'</div>';
-  });
-  h+='<div class="nowl" id="nowl" style="display:none"></div>';
-  var g=$('dGrid');g.innerHTML=h;g.style.height=((N-S)*HPX+12)+'px';g.style.marginTop='10px';
-  drawNowLine(true);
-}
-function drawNowLine(scroll){
-  var l=$('nowl');if(!l)return;
-  var n=new Date(),x=n.getHours()+n.getMinutes()/60;
-  if(selDay!==0||x<CFG.dayStart||x>CFG.dayEnd){l.style.display='none';if(scroll)$('dScroll').scrollTop=(selDay?(8-CFG.dayStart)*HPX:0);return}
-  l.style.display='block';l.style.top=((x-CFG.dayStart)*HPX)+'px';
-  if(scroll)$('dScroll').scrollTop=Math.max(0,(x-CFG.dayStart-1)*HPX);
-}
-
 function renderCalFull(){
   var h='',t=sod(new Date());
   for(var d=0;d<7;d++){
@@ -540,7 +510,9 @@ function drawHourly(id,hours,step){
 var KIND={task:{key:'tasks',title:'Úkoly',empty:'Žádné úkoly. Přidáš je v Telegramu: /ukol text'},
           shop:{key:'shopping',title:'Nákup',empty:'Nákupní seznam je prázdný.'},
           idea:{key:'ideas',title:'Nápady',empty:'Žádné nápady. Přidáš je v Telegramu: /napad text'}};
-function sampleBot(){return {sample:true,tasks:[{id:1,text:'Vynést koš',by:'Kamil'},{id:2,text:'Zalít kytky',by:'Bětka'},{id:3,text:'Objednat dřevo',by:'Kamil'}],
+function sampleBot(){return {sample:true,
+  regular:[{id:1,text:'Vynést koš',who:'Kamil',kind:'tydne',weekdays:[1,2,3,4,5,6,7],day:null,months:[]},{id:2,text:'Zalít kytky',who:'Bětka',kind:'tydne',weekdays:[1,3,5,7],day:null,months:[]},{id:3,text:'Opsat elektroměr',who:'',kind:'mesicne',weekdays:[],day:1,months:[]},{id:4,text:'Servis kotle',who:'',kind:'rocne',weekdays:[],day:1,months:[10]}],regularDone:[],
+  tasks:[{id:1,text:'Vynést koš',by:'Kamil'},{id:2,text:'Zalít kytky',by:'Bětka'},{id:3,text:'Objednat dřevo',by:'Kamil'}],
   shopping:[{id:1,text:'mléko',by:'Bětka'},{id:2,text:'rohlíky',by:'Kamil'},{id:3,text:'banány',by:'Bětka'}],ideas:[{id:1,text:'Připomínat odvoz odpadu',by:'Kamil'}],
   meal:{created:new Date().toISOString(),days:[{den:'Po',jidlo:'Kuřecí rizoto',recept_id:1},{den:'Út',jidlo:'Čočková polévka',recept_id:null},{den:'St',jidlo:'Palačinky',recept_id:2}],shopping:['kuřecí prsa','rýže','čočka','vejce','mouka']},
   recipes:[{id:1,name:'Kuřecí rizoto',ingredients:['kuřecí prsa','rýže','cibule','hrášek']},{id:2,name:'Palačinky',ingredients:['mouka','mléko','vejce','džem']}],
@@ -572,22 +544,62 @@ function renderTasks(){
 }
 function onTask(e){var el=e.target;while(el&&el!==this&&!el.getAttribute('data-t'))el=el.parentNode;if(!el||el===this)return;
   var id=el.getAttribute('data-t');if(/:0$/.test(id))return;   // právě přidané, bot ho ještě nezapsal
-  if(PEND[id]){clearTimeout(PEND[id]);delete PEND[id];renderTasks();return}   // vrátit
-  PEND[id]=setTimeout(function(){sendDone(id)},4000);renderTasks();
+  if(PEND[id]){clearTimeout(PEND[id]);delete PEND[id];renderTasks();renderRegular();return}   // vrátit
+  PEND[id]=setTimeout(function(){sendDone(id)},4000);renderTasks();renderRegular();
 }
 function sendDone(id){
+  if(id.indexOf('regular:')===0){sendRegular(id);return}
   var a=id.split(':'),k=a[0],n=+a[1],L=BOT[KIND[k].key]||[];
   BOT[KIND[k].key]=L.filter(function(x){return x.id!==n});delete PEND[id];
   if(!BOT.sample){LS.set('botCache',BOT);
     jsonp('action=done&type='+k+'&id='+n,function(d){if(d&&d.bot)setBot(d.bot)},function(){BOTNOTE='odškrtnutí se neodeslalo, zkus znovu';BOT[KIND[k].key]=L;renderBot()});}
   renderBot();
 }
-var lists=['miniTasks','list-task','list-shop','list-idea'];
+var lists=['regHome','miniTasks','list-task','list-shop','list-idea'];
 for(var li=0;li<lists.length;li++)$(lists[li]).addEventListener('click',onTask);
 function loadBot(){
   if(!LS.get('calUrl',''))return;
   for(var k in PEND)return;   // neobnovovat uprostřed odškrtávání
   jsonp('only=bot',function(d){if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setBot(d.bot)},function(){BOTNOTE='offline, poslední data';renderBot()});
+}
+
+/* ====== PRAVIDELNÉ ÚKOLY (z bota: /pravidelne) ======
+   Bot posílá pravidla {id,text,who,kind,weekdays,day,months} a čísla odškrtnutých výskytů (regularDone).
+   Co patří na který den, se počítá tady, takže to po půlnoci sedí i bez spojení s botem.
+   Pravidla a čísla výskytů musí odpovídat souboru pravidelne.py v botovi. */
+function regularOn(r,d){
+  if(r.kind==='tydne')return r.weekdays.indexOf(d.getDay()||7)>=0;
+  if(r.kind==='rocne'&&r.months.indexOf(d.getMonth()+1)<0)return false;
+  return d.getDate()===Math.min(r.day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
+}
+function occId(r,d){return r.id*10000+Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5)}
+function regWhen(r){
+  if(r.kind==='tydne')return r.weekdays.length===7?'každý den':r.weekdays.map(function(x){return r.weekdays.length>1?DS[x%7]:DN[x%7]}).join(', ');
+  if(r.kind==='mesicne')return r.day===31?'poslední den':r.day+'. den';
+  return r.months.map(function(m){return r.day+'. '+m+'.'}).join(', ');
+}
+function regWho(r){return who(guessWho(r.who||'','all'))}
+function renderRegular(){
+  var R=BOT.regular||[],D=BOT.regularDone||[],t=sod(new Date()),h='';
+  for(var i=0;i<2;i++){
+    var day=addD(t,i),L=R.filter(function(r){return regularOn(r,day)});
+    h+='<h3>'+(i?'Zítra':'Dnes')+' <span>'+DN[day.getDay()]+' '+fmtDate(day)+'</span></h3>';
+    h+=L.length?L.map(function(r){var n=occId(r,day),id='regular:'+n,p=regWho(r),dn=D.indexOf(n)>=0;
+      return '<button class="reg'+(dn||PEND[id]?' done':'')+'"'+(dn?'':' data-t="'+id+'"')+' style="background:'+p.bg+';color:'+p.c+'"><i></i><span>'+esc(r.text)+'</span><small>'+(PEND[id]?'klepnutím vrátit':p.name)+'</small></button>'}).join(''):'<div class="empty">Nic</div>';
+  }
+  $('regHome').innerHTML=h;
+  $('regNote').textContent=$('note-reg').textContent=botNote();
+  $('regAll').innerHTML=[['tydne','Každý týden'],['mesicne','Každý měsíc'],['rocne','Každý rok']].map(function(k){
+    var L=R.filter(function(r){return r.kind===k[0]});
+    return '<div class="col"><h3>'+k[1]+'</h3>'+(L.length?L.map(function(r){var p=regWho(r);
+      return '<div class="rrow"><em>'+regWhen(r)+'</em><span>'+esc(r.text)+'</span><small style="background:'+p.bg+';color:'+p.c+'">'+p.name+'</small></div>'}).join(''):'<p class="empty">Nic. Přidáš větou v Telegramu, třeba „'+{tydne:'každé pondělí vynést koš',mesicne:'vždy 1. v měsíci opsat elektroměr',rocne:'každý rok 1. 10. servis kotle'}[k[0]]+'“.</p>')+'</div>'}).join('');
+}
+function sendRegular(id){
+  var n=+id.split(':')[1],old=BOT.regularDone||[];
+  BOT.regularDone=old.concat([n]);delete PEND[id];
+  if(!BOT.sample){LS.set('botCache',BOT);
+    jsonp('action=done&type=regular&id='+n,function(d){if(d&&d.bot)setBot(d.bot)},function(){BOTNOTE='odškrtnutí se neodeslalo, zkus znovu';BOT.regularDone=old;renderBot()});}
+  renderBot();
 }
 
 /* ====== JÍDELNÍČEK A RECEPTY (z bota: /jidelnicek, /recepty) ====== */
@@ -698,7 +710,7 @@ function renderStatus(){var S=sysState();
   $('statDot').className='dot'+(S.level?' '+S.level:'');
   $('statBox').innerHTML=S.rows.map(function(r){return '<div class="stat"><span>'+r[0]+'</span><div>'+r[1]+'</div></div>'}).join('');
 }
-function renderBot(){renderTasks();renderMeal();renderHouse();renderRemind();renderStatus()}
+function renderBot(){renderTasks();renderRegular();renderMeal();renderHouse();renderRemind();renderStatus()}
 
 /* ====== NAVIGACE ====== */
 var cur='home';
@@ -707,9 +719,9 @@ function show(v){
   var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].className='view'+(vs[i].id==='v-'+v?' on':'');
   var bs=document.querySelectorAll('#nav button[data-v]');for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===v?'act':'';
   if(v==='wx')drawHourly('hChart2',48,3);
-  if(v==='home'){drawHourly('hChart',24,3);drawNowLine(true)}
+  if(v==='home'){drawHourly('hChart',24,3)}
   if(v==='cal')renderCalFull();
-  if(v==='tasks'||v==='shop'||v==='ideas'||v==='meal'||v==='house'||v==='set')renderBot();
+  if(v==='tasks'||v==='reg'||v==='shop'||v==='ideas'||v==='meal'||v==='house'||v==='set')renderBot();
   if(v==='set')fillSet();
   clearTimeout(show.t);if(v!=='home')show.t=setTimeout(function(){show('home')},3*60*1000); // po 3 min zpět domů
 }
@@ -735,7 +747,7 @@ $('reload').addEventListener('click',function(){location.reload()});
 
 /* ====== START ====== */
 if(!LS.get('calUrl',''))BOT=sampleBot();
-renderWeek();renderDay();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
+renderWeek();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
 setInterval(tick,1000);
 loadWeather();setInterval(loadWeather,15*60*1000);
 loadCalendar();setInterval(loadCalendar,10*60*1000);
