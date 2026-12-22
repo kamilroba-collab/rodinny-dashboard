@@ -2,13 +2,13 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Doma">
 <meta name="theme-color" content="#eef1f5">
 <title>Rodinný dashboard</title>
-<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní a pravidelné úkoly na dnešek a zítřek. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, pravidelné úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý a tmavý vzhled, který se přepíná podle západu slunce.">
+<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní a pravidelné úkoly na dnešek a zítřek. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, pravidelné úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Na telefonu jsou všechny sekce pod sebou a ikony na spodní liště. Světlý a tmavý vzhled, který se přepíná podle západu slunce.">
 <style>
 :root{
   --bg:#eef1f5;--card:#fff;--ink:#1b1f24;--mute:#6b7380;--line:#e3e7ec;
@@ -190,6 +190,63 @@ h2 b{color:var(--ink);font-weight:600}
 #ntime{font-size:180px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #ndate{font-size:26px;margin-top:10px}
 #night p{position:absolute;bottom:30px;font-size:14px;color:#3a4048}
+
+/* ====== TELEFON ======
+   Všechny sekce pod sebou, roluje se jen dolů, ikony na pevné spodní liště.
+   Stejná podmínka je ve skriptu (PHONE). iPad (768 px a víc) sem nespadá. */
+@media (max-width:600px),(max-width:960px) and (max-height:500px){
+  html,body{height:auto;overflow:visible}
+  #app{position:static;display:block;padding:10px calc(10px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  #main{display:flex;flex-direction:column}
+  #v-home,#home,#colL,#colR,#bottom{display:contents!important}
+  .view,.view.on{position:static;display:block}
+  .card,#clock,#weather{margin:0 0 10px;padding:14px;flex:none}
+  /* na telefonu stačí jednou: týden je v Kalendáři, malý přehled v Úkolech a Nákupu */
+  #week,#bottom>.card+.card,#weather .days,#hChart2,#v-wx h2,#v-reg h2,#nav #nightBtn,#nav .sp{display:none}
+  #night,#night.on{display:none}
+
+  /* pořadí sekcí = pořadí ikon na liště */
+  #clock{order:1}#v-cal{order:2}#weather{order:3}#v-wx{order:4}#v-tasks{order:5}#bottom>.card{order:6}
+  #v-reg{order:7}#v-shop{order:8}#v-meal{order:9}#v-house{order:10}#v-ideas{order:11}#v-set{order:12}
+
+  #nav{position:fixed;left:0;right:0;bottom:0;width:auto;z-index:5;flex-direction:row;background:var(--card);border-top:1px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
+  #nav button{flex:1;width:auto;height:48px;margin:0;border-radius:12px}
+  #nav button.act{background:var(--accbg);box-shadow:none}
+  #nav svg{width:24px;height:24px}
+  #nav .dot{top:7px;right:4px;border-color:var(--card)}
+
+  h2{font-size:17px}
+  #remind div{white-space:normal;font-size:15px}
+  .cols,.wcols{display:block;margin:0}
+  .col,.wcol,.blist,.mini{overflow:visible;margin:0}
+  .col+.col{margin-top:18px}
+  .wcol{margin-bottom:8px;padding:10px}
+  .wcol h3 span{display:inline;margin-left:6px;font-size:14px}
+  .wcol h3:last-child{margin:0}
+  .wcol h3:last-child:after{content:"Nic naplánováno";display:block;margin-top:4px;font-size:14px;font-weight:400;color:var(--faint)}
+  .wev{font-size:14px}.wev b{font-size:16px}.wev:last-child{margin-bottom:0}
+  /* aktuální počasí a předpověď na 7 dní tvoří jednu kartu */
+  #weather{margin-bottom:0;padding-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:none}
+  #v-wx .card{border-radius:0 0 var(--r) var(--r);padding-top:0}
+  .wtop{display:block}
+  .wnow{width:auto}
+  .wtop .hchart{height:190px;margin-top:10px}
+  .drow .n{width:72px}.drow .r{width:66px;font-size:14px}
+  .drow svg{margin:0 8px}
+  .drow>span:nth-child(3){display:none}
+  .drow>span:nth-child(5){width:30px!important}
+  .drow b{width:32px;text-align:right}
+  .bar{margin:0 6px 0 10px}
+  .blist{display:block}
+  .blist .task{width:100%;margin:0 0 8px;font-size:17px}
+  .blist .task:last-child{margin-bottom:0}
+  .blist .empty{padding:10px 0;font-size:15px;text-align:left}
+  .stat>span{width:120px}
+  .rrow em{width:96px;margin-right:8px}
+  .hchart svg{overflow:visible}
+  #citySearch{flex:none}
+  .stat>div{flex:1;overflow-wrap:break-word}
+}
 </style>
 </head>
 <body>
@@ -256,7 +313,7 @@ h2 b{color:var(--ink);font-weight:600}
       <div style="display:flex"><input id="city" placeholder="Např. Brno" autocomplete="off"><button class="btn" id="citySearch" style="margin:0 0 0 8px">Hledat</button></div>
       <div class="res" id="cityRes"></div>
       <p class="note" id="cityCur"></p>
-      <label for="calUrl">Google Kalendář – adresa z Apps Scriptu (tajná, ukládá se jen v tomto iPadu)</label>
+      <label for="calUrl" id="calLbl">Google Kalendář – adresa z Apps Scriptu (tajná, ukládá se jen v tomto iPadu)</label>
       <input id="calUrl" type="password" placeholder="https://script.google.com/macros/s/.../exec?key=...">
       <button class="btn" id="saveSet">Uložit</button>
       <button class="btn g" id="reload" style="margin-left:8px">Obnovit stránku</button>
@@ -290,6 +347,7 @@ var DN=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
 var DS=['ne','po','út','st','čt','pá','so'];
 var MN=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
 function $(id){return document.getElementById(id)}
+var PHONE=window.matchMedia('(max-width:600px),(max-width:960px) and (max-height:500px)'); // stejná podmínka jako v CSS
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return n<10?'0'+n:''+n}
 function hm(d){return d.getHours()+':'+pad(d.getMinutes())}
@@ -424,6 +482,7 @@ function renderWeek(){
   }
   $('weekList').innerHTML=h;
   $('calNote').textContent=CALSRC;
+  if(PHONE.matches)renderCalFull();
 }
 function renderCalFull(){
   var h='',t=sod(new Date());
@@ -703,7 +762,7 @@ function sysState(){
       r.rows.push(['Přihlášení k poště','<span class="'+cls+'">vyprší '+DN[e.getDay()]+' '+fmtDate(e)+(dd>=0?' (za '+dd+' '+(dd===1?'den':dd<5?'dny':'dní')+')':' (už vypršelo)')+'</span>'+(dd<=2?' – napiš Claudovi „obnov přihlášení k poště“':'')]);
       if(dd<=2&&!r.mailWarn){r.mailWarn='Přihlášení k poště vyprší '+(dd<=0?'dnes':dd===1?'zítra':'za '+dd+' dny');r.level=r.level||'warn'}}
   }else if(BOT.status)r.rows.push(['Pošta k domu','vypnutá']);
-  r.rows.push(['Kalendář na iPadu',CALSRC?esc(CALSRC):'<span class="ok">načtený</span>']);
+  r.rows.push([PHONE.matches?'Kalendář na telefonu':'Kalendář na iPadu',CALSRC?esc(CALSRC):'<span class="ok">načtený</span>']);
   return r;
 }
 function renderStatus(){var S=sysState();
@@ -726,9 +785,39 @@ function show(v){
   clearTimeout(show.t);if(v!=='home')show.t=setTimeout(function(){show('home')},3*60*1000); // po 3 min zpět domů
 }
 $('nav').addEventListener('click',function(e){var el=e.target;while(el&&el!==this&&!el.getAttribute('data-v')&&el.id!=='nightBtn')el=el.parentNode;if(!el||el===this)return;
-  if(el.id==='nightBtn')night(true);else show(el.getAttribute('data-v'))});
+  if(el.id==='nightBtn')night(true);else if(PHONE.matches)jump(el.getAttribute('data-v'));else show(el.getAttribute('data-v'))});
 function night(on){$('night').className=on?'on':''}
 $('night').addEventListener('click',function(){night(false)});
+
+/* ====== TELEFON: SKOK NA SEKCI A ZVÝRAZNĚNÍ IKONY ====== */
+var SECT=[['home','#clock'],['cal','#v-cal'],['wx','#weather'],['tasks','#v-tasks'],['reg','#bottom>.card'],['shop','#v-shop'],['meal','#v-meal'],['house','#v-house'],['ideas','#v-ideas'],['set','#v-set']];
+var jumped=false,spyT=0;
+function mark(v){var bs=document.querySelectorAll('#nav button[data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===v?'act':''}
+function jump(v){
+  for(var i=0;i<SECT.length;i++)if(SECT[i][0]===v){
+    var y=i?document.querySelector(SECT[i][1]).getBoundingClientRect().top+window.pageYOffset-10:0;
+    jumped=true;mark(v);   // ikona drží, dokud člověk sám nezačne rolovat
+    if('scrollBehavior' in document.documentElement.style&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:y,behavior:'smooth'});
+    else window.scrollTo(0,y);
+  }
+}
+function spy(){
+  spyT=0;if(!PHONE.matches||jumped)return;
+  var v='home',edge=window.innerHeight*0.35;
+  for(var i=0;i<SECT.length;i++)if(document.querySelector(SECT[i][1]).getBoundingClientRect().top<=edge)v=SECT[i][0];
+  if(window.pageYOffset<=0)v='home';
+  else if(window.innerHeight+window.pageYOffset>=document.documentElement.scrollHeight-4)v='set';
+  mark(v);
+}
+window.addEventListener('scroll',function(){if(!spyT)spyT=requestAnimationFrame(spy)});
+$('main').addEventListener('touchstart',function(){jumped=false},{passive:true});
+window.addEventListener('wheel',function(){jumped=false},{passive:true});
+// Telefon stránku na pozadí uspí: při odchodu odeslat rozdělaná odškrtnutí, po návratu načíst čerstvá data.
+document.addEventListener('visibilitychange',function(){
+  if(!PHONE.matches)return;
+  if(document.hidden)Object.keys(PEND).forEach(function(id){clearTimeout(PEND[id]);sendDone(id)});
+  else{tick();minute(new Date());loadWeather();loadCalendar()}
+});
 
 /* ====== NASTAVENÍ ====== */
 function fillSet(){$('calUrl').value=LS.get('calUrl','');$('cityCur').textContent='Aktuálně: '+CFG.place.name+' ('+CFG.place.lat.toFixed(2)+', '+CFG.place.lon.toFixed(2)+')'}
@@ -747,12 +836,13 @@ $('reload').addEventListener('click',function(){location.reload()});
 
 /* ====== START ====== */
 if(!LS.get('calUrl',''))BOT=sampleBot();
+if(PHONE.matches){fillSet();$('calLbl').textContent=$('calLbl').textContent.replace('tomto iPadu','tomto telefonu')}
 renderWeek();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
 setInterval(tick,1000);
 loadWeather();setInterval(loadWeather,15*60*1000);
 loadCalendar();setInterval(loadCalendar,10*60*1000);
 setInterval(loadBot,60*1000);
-var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){drawHourly('hChart',24,3);if(cur==='wx')drawHourly('hChart2',48,3)},200)});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){drawHourly('hChart',24,3);if(PHONE.matches)renderCalFull();if(cur==='wx')drawHourly('hChart2',48,3)},200)});
 })();
 </script>
 </body>
