@@ -1,6 +1,6 @@
 # Rodinný dashboard
 
-Nástěnný dashboard pro iPad Air 2 (Safari 15): hodiny, týdenní kalendář, počasí (Open-Meteo), dnešek po hodinách a úkoly rodiny.
+Nástěnný dashboard pro iPad Air 2 (Safari 15): hodiny, týdenní kalendář, počasí (Open-Meteo), pravidelné úkoly na dnešek a zítřek a úkoly rodiny.
 
 Jeden soubor `index.html`, bez knihoven a bez buildu.
 
