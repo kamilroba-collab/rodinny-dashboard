@@ -196,7 +196,7 @@ h2 b{color:var(--ink);font-weight:600}
    Stejná podmínka je ve skriptu (PHONE). iPad (768 px a víc) sem nespadá. */
 @media (max-width:600px),(max-width:960px) and (max-height:500px){
   html,body{height:auto;overflow:visible}
-  #app{position:static;display:block;padding:10px calc(10px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  #app{position:static;display:block;padding:10px calc(10px + env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
   #main{display:flex;flex-direction:column}
   #v-home,#home,#colL,#colR,#bottom{display:contents!important}
   .view,.view.on{position:static;display:block}
@@ -210,10 +210,13 @@ h2 b{color:var(--ink);font-weight:600}
   #v-reg{order:7}#v-shop{order:8}#v-meal{order:9}#v-house{order:10}#v-ideas{order:11}#v-set{order:12}
 
   #nav{position:fixed;left:0;right:0;bottom:0;width:auto;z-index:5;flex-direction:row;background:var(--card);border-top:1px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
-  #nav button{flex:1;width:auto;height:48px;margin:0;border-radius:12px}
+  /* velké ikony, lišta se posouvá prstem do strany; 68 px nechá na kraji vykouknout další ikonu */
+  #nav{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+  #nav::-webkit-scrollbar{display:none}
+  #nav button{flex:1 0 68px;width:auto;height:58px;margin:0;border-radius:14px}
   #nav button.act{background:var(--accbg);box-shadow:none}
-  #nav svg{width:24px;height:24px}
-  #nav .dot{top:7px;right:4px;border-color:var(--card)}
+  #nav svg{width:32px;height:32px}
+  #nav .dot{top:8px;right:calc(50% - 20px);border-color:var(--card)}
 
   h2{font-size:17px}
   #remind div{white-space:normal;font-size:15px}
@@ -792,12 +795,20 @@ $('night').addEventListener('click',function(){night(false)});
 /* ====== TELEFON: SKOK NA SEKCI A ZVÝRAZNĚNÍ IKONY ====== */
 var SECT=[['home','#clock'],['cal','#v-cal'],['wx','#weather'],['tasks','#v-tasks'],['reg','#bottom>.card'],['shop','#v-shop'],['meal','#v-meal'],['house','#v-house'],['ideas','#v-ideas'],['set','#v-set']];
 var jumped=false,spyT=0;
-function mark(v){var bs=document.querySelectorAll('#nav button[data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===v?'act':''}
+var marked='home';
+function mark(v){
+  if(v===marked)return;marked=v;
+  var bs=document.querySelectorAll('#nav button[data-v]'),nav=$('nav');
+  for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-v')===v;bs[i].className=on?'act':'';
+    if(on){var x=bs[i].offsetLeft-(nav.clientWidth-bs[i].offsetWidth)/2;   // aktivní ikonu posunout doprostřed lišty
+      if(SMOOTH())nav.scrollTo({left:x,behavior:'smooth'});else nav.scrollLeft=x}}
+}
+function SMOOTH(){return 'scrollBehavior' in document.documentElement.style&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
 function jump(v){
   for(var i=0;i<SECT.length;i++)if(SECT[i][0]===v){
     var y=i?document.querySelector(SECT[i][1]).getBoundingClientRect().top+window.pageYOffset-10:0;
     jumped=true;mark(v);   // ikona drží, dokud člověk sám nezačne rolovat
-    if('scrollBehavior' in document.documentElement.style&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)window.scrollTo({top:y,behavior:'smooth'});
+    if(SMOOTH())window.scrollTo({top:y,behavior:'smooth'});
     else window.scrollTo(0,y);
   }
 }
