@@ -8,15 +8,36 @@
 <meta name="apple-mobile-web-app-title" content="Doma">
 <meta name="theme-color" content="#eef1f5">
 <title>Rodinný dashboard</title>
-<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní, denní rozvrh po hodinách a ovládání chytré domácnosti. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý, čistý vzhled podobný chytrým displejům.">
+<meta name="claude:search" content="Rodinný nástěnný dashboard pro tablet na šířku: velké hodiny s datem, týdenní kalendář s barevnými štítky členů rodiny, počasí s hodinovým grafem a předpovědí na 7 dní, denní rozvrh po hodinách a ovládání chytré domácnosti. Levá boční lišta otevírá sekce na celou obrazovku: kalendář, počasí, úkoly, nákupní seznam a nápady z rodinného Telegram bota, noční režim a nastavení. Světlý a tmavý vzhled, který se přepíná podle západu slunce.">
 <style>
 :root{
   --bg:#eef1f5;--card:#fff;--ink:#1b1f24;--mute:#6b7380;--line:#e3e7ec;
   --acc:#2f6fed;--warm:#f28c28;--cold:#3a8ee6;--on:#ffcf3f;--now:#e5484d;
+  --onacc:#fff;--soft:#f4f6f8;--soft2:#f7f8fa;--sel:#f2f5fa;--today:#eef3fe;--accbg:#e4ecfd;
+  --faint:#a3aab4;--ring:#c5cbd3;--good:#1f7a4d;--goodbg:#e3f5ec;--goodfill:#2fa86b;--alert:#b86e00;
+  --tata:#a87900;--tata-dot:#f2c200;--tata-bg:#fff3c4;
+  --mama:#0b8f8a;--mama-dot:#16b8b0;--mama-bg:#d8f3f1;
+  --jachym:#7a4a24;--jachym-dot:#8b5a2b;--jachym-bg:#f0e4d8;
+  --adela:#d42a2a;--adela-dot:#e03131;--adela-bg:#fde2e2;
+  --all:#5b5fc7;--all-dot:#6c70d6;--all-bg:#e8e8fa;
   --r:18px;color-scheme:light;
 }
+/* tmavý vzhled: stejné proměnné, tlumené barvy (zapíná applyTheme) */
+:root.dark{
+  --bg:#0b0d10;--card:#15181d;--ink:#ccd2da;--mute:#8a93a0;--line:#262b32;
+  --acc:#7fa6f0;--warm:#d9823a;--cold:#6aa5e3;--now:#e0605f;
+  --onacc:#0b0d10;--soft:#1f242b;--soft2:#1b1f25;--sel:#1f242b;--today:#1b2433;--accbg:#22304a;
+  --faint:#7c8592;--ring:#525b67;--good:#62bd8d;--goodbg:#173026;--goodfill:#2b8659;--alert:#dc9a43;
+  --tata:#dcb647;--tata-dot:#cda62a;--tata-bg:#322a10;
+  --mama:#55bfb9;--mama-dot:#2ba39d;--mama-bg:#10302f;
+  --jachym:#cf9f75;--jachym-dot:#a8713f;--jachym-bg:#33251a;
+  --adela:#ec8583;--adela-dot:#d34f4f;--adela-bg:#3a1d1f;
+  --all:#a3a6ee;--all-dot:#7c80d8;--all-bg:#24264a;
+  color-scheme:dark;
+}
+:root.dark .wi{opacity:.85}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 input{font:inherit;font-size:16px}
@@ -48,7 +69,7 @@ h2 b{color:var(--ink);font-weight:600}
 #time small{font-size:30px;color:var(--mute);letter-spacing:0;margin-left:4px}
 #date{font-size:19px;margin-top:6px}
 #remind{margin-top:8px}
-#remind div{font-size:14px;padding:5px 9px;border-radius:9px;margin-top:5px;background:#f2f5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#remind div{font-size:14px;padding:5px 9px;border-radius:9px;margin-top:5px;background:var(--sel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #remind b{font-weight:600}
 #date span{color:var(--mute)}
 #week{flex:1;min-height:0}
@@ -60,7 +81,7 @@ h2 b{color:var(--ink);font-weight:600}
 /* týden */
 .wk{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;margin:0 -6px}
 .wd{padding:7px 6px;border-radius:12px}
-.wd.sel{background:#f2f5fa}
+.wd.sel{background:var(--sel)}
 .wd h3{margin:0 0 3px;font-size:14px;font-weight:600}
 .wd h3 span{color:var(--mute);font-weight:400}
 .wd.today h3{color:var(--acc)}
@@ -68,7 +89,7 @@ h2 b{color:var(--ink);font-weight:600}
 .ev i{width:8px;height:8px;border-radius:50%;flex:none;margin-right:7px}
 .ev em{font-style:normal;color:var(--mute);width:44px;flex:none;font-variant-numeric:tabular-nums}
 .ev b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
-.empty{font-size:13px;color:#a3aab4}
+.empty{font-size:13px;color:var(--faint)}
 
 /* počasí */
 .wtop{display:flex;flex:1;min-height:0}
@@ -100,8 +121,8 @@ h2 b{color:var(--ink);font-weight:600}
 /* celoobrazovkové sekce */
 .full{flex:1}
 .wcols{flex:1;display:flex;margin:0 -4px}
-.wcol{flex:1;margin:0 4px;background:#f7f8fa;border-radius:12px;padding:8px;overflow-y:auto}
-.wcol.today{background:#eef3fe}
+.wcol{flex:1;margin:0 4px;background:var(--soft2);border-radius:12px;padding:8px;overflow-y:auto}
+.wcol.today{background:var(--today)}
 .wcol h3{font-size:15px;margin:0 0 8px}
 .wcol h3 span{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .wev{border-radius:9px;padding:6px 8px;margin-bottom:6px;font-size:13px}
@@ -111,49 +132,52 @@ h2 b{color:var(--ink);font-weight:600}
 .drow{display:flex;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
 .drow svg{width:34px;height:34px;margin:0 14px}
 .drow .n{width:110px}.drow .r{width:90px;color:var(--cold)}
-.bar{flex:1;height:8px;border-radius:4px;background:#eef1f5;position:relative;margin:0 12px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--soft);position:relative;margin:0 12px}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--cold),var(--warm))}
 .blist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-wrap:wrap;align-content:flex-start;margin:0 -5px}
-.blist .task{width:calc(50% - 10px);margin:0 5px 10px;background:#f4f6f8;min-height:58px;font-size:18px}
+.blist .task{width:calc(50% - 10px);margin:0 5px 10px;background:var(--soft);min-height:58px;font-size:18px}
 .blist .task small{display:block;font-size:12px;color:var(--mute);text-decoration:none}
 .task span{flex:1}
 .blist .empty{width:100%;padding:30px 5px;font-size:17px;text-align:center}
 .mh{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:4px 0 4px}
-.task{display:flex;align-items:center;background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;font-size:16px;text-align:left;width:100%}
-.task i{width:26px;height:26px;border-radius:50%;border:2px solid #c5cbd3;flex:none;margin-right:10px;position:relative}
+.task{display:flex;align-items:center;background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;font-size:16px;text-align:left;width:100%}
+.task i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ring);flex:none;margin-right:10px;position:relative}
 .task.done{color:var(--mute);text-decoration:line-through}
 .task.wait{opacity:.6}
-.task.done i{border-color:#2fa86b;background:#2fa86b}
+.task.done i{border-color:var(--goodfill);background:var(--goodfill)}
 .task.done i:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mini{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mrow{display:flex;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
 .mrow>div{flex:1;display:flex;flex-wrap:wrap}
 .who{font-size:13px;font-weight:600;border-radius:8px;padding:3px 8px;width:72px;text-align:center;flex:none;margin:4px 10px 0 0}
-.task.sm{width:auto;background:#f4f6f8;padding:6px 10px 6px 6px;margin:2px 6px 4px 0;font-size:14px;border-radius:10px}
+.task.sm{width:auto;background:var(--soft);padding:6px 10px 6px 6px;margin:2px 6px 4px 0;font-size:14px;border-radius:10px}
 .task.sm i{width:20px;height:20px;margin-right:6px}
 .task.sm.done i:after{left:5px;top:1px;width:5px;height:10px}
 .set{max-width:640px}
 .cols{flex:1;display:flex;min-height:0;margin:0 -8px}
 .col{flex:1;margin:0 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .col h3{font-size:16px;margin:4px 0 8px}
-.row{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;background:#f4f6f8;margin-bottom:6px;font-size:16px}
-.row.sel{background:#e4ecfd;color:var(--acc)}
+.row{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-size:16px}
+.row.sel{background:var(--accbg);color:var(--acc)}
 .row small{display:block;font-size:13px;color:var(--mute)}
 .row.unread{font-weight:600}
 .chips{display:flex;flex-wrap:wrap}
-.chip{background:#f4f6f8;border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;font-size:16px}
-.chip.in{background:#e3f5ec;color:#1f7a4d}
+.chip{background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;font-size:16px}
+.chip.in{background:var(--goodbg);color:var(--good)}
 .chip.in:before{content:"✓ "}
 .para{font-size:15px;margin:0 0 10px;line-height:1.45}
 .stat{font-size:15px;padding:8px 0;border-top:1px solid var(--line);display:flex}
 .stat>span{width:150px;color:var(--mute);flex:none}
-.ok{color:#1f7a4d}.warn{color:#b86e00}.bad{color:var(--now)}
+.ok{color:var(--good)}.warn{color:var(--alert)}.bad{color:var(--now)}
 .set label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
-.set input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f7f8fa}
-.btn{background:var(--acc);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;margin-top:10px}
-.btn.g{background:#f2f4f7;color:var(--ink)}
-.res button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:#f7f8fa;margin-top:6px}
+.set input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft2)}
+.btn{background:var(--acc);color:var(--onacc);border-radius:12px;padding:12px 18px;font-weight:600;margin-top:10px}
+.btn.g{background:var(--soft);color:var(--ink)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{flex:1;padding:10px 8px;border-radius:9px;color:var(--mute)}
+.seg button.act{background:var(--accbg);color:var(--acc);font-weight:600}
+.res button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--soft2);margin-top:6px}
 
 /* noční režim */
 #night{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#5c6470;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9}
@@ -218,6 +242,9 @@ h2 b{color:var(--ink);font-weight:600}
       <h2><b>Stav systému</b></h2>
       <div id="statBox"></div>
       <h2 style="margin-top:22px"><b>Nastavení</b></h2>
+      <label>Vzhled</label>
+      <div class="seg" id="themeSeg"><button data-m="auto">Automaticky</button><button data-m="light">Světlý</button><button data-m="dark">Tmavý</button></div>
+      <p class="note" id="themeNote"></p>
       <label for="city">Lokalita pro počasí</label>
       <div style="display:flex"><input id="city" placeholder="Např. Brno" autocomplete="off"><button class="btn" id="citySearch" style="margin:0 0 0 8px">Hledat</button></div>
       <div class="res" id="cityRes"></div>
@@ -241,12 +268,12 @@ var CFG = {
   place:{name:'Praha',lat:50.0880,lon:14.4208},
   dayStart:6, dayEnd:22,          // rozsah denního kalendáře
   nightFrom:22, nightTo:6,        // automatický noční režim
-  people:{                        // členové rodiny; re = podle jména v názvu události
-    tata:{name:'Táta',c:'#a87900',dot:'#f2c200',bg:'#fff3c4',re:/kamil|táta|tata/i},
-    mama:{name:'Mamka',c:'#0b8f8a',dot:'#16b8b0',bg:'#d8f3f1',re:/bětk|betk|bětu|betu|bětc|betc|mamk|máma|mama/i},
-    jachym:{name:'Jáchym',c:'#7a4a24',dot:'#8b5a2b',bg:'#f0e4d8',re:/jáchym|jachym/i},
-    adela:{name:'Adélka',c:'#d42a2a',dot:'#e03131',bg:'#fde2e2',re:/adél|adel/i},
-    all:{name:'Všichni',c:'#5b5fc7',dot:'#6c70d6',bg:'#e8e8fa'}
+  people:{                        // členové rodiny; barvy jsou v CSS nahoře (světlé i tmavé); re = podle jména v názvu události
+    tata:{name:'Táta',c:'var(--tata)',dot:'var(--tata-dot)',bg:'var(--tata-bg)',re:/kamil|táta|tata/i},
+    mama:{name:'Mamka',c:'var(--mama)',dot:'var(--mama-dot)',bg:'var(--mama-bg)',re:/bětk|betk|bětu|betu|bětc|betc|mamk|máma|mama/i},
+    jachym:{name:'Jáchym',c:'var(--jachym)',dot:'var(--jachym-dot)',bg:'var(--jachym-bg)',re:/jáchym|jachym/i},
+    adela:{name:'Adélka',c:'var(--adela)',dot:'var(--adela-dot)',bg:'var(--adela-bg)',re:/adél|adel/i},
+    all:{name:'Všichni',c:'var(--all)',dot:'var(--all-dot)',bg:'var(--all-bg)'}
   }
 };
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -277,9 +304,23 @@ function wIcon(code,night){
   else if(code>=71&&code<=77||code==85||code==86) s=cl+'<g fill="#7fb3ea"><circle cx="17" cy="40" r="2"/><circle cx="24" cy="43" r="2"/><circle cx="31" cy="40" r="2"/></g>';
   else if(code>=95) s=clD+'<path d="M23 35l-4 6h5l-3 6" stroke="#f5b400" stroke-width="2.5" fill="none" stroke-linejoin="round"/>';
   else s=clD+'<path d="M17 37l-2 5M24 37l-2 5M31 37l-2 5" stroke="#3a8ee6" stroke-width="2.5" stroke-linecap="round"/>';
-  return '<svg viewBox="4 4 40 44">'+s+'</svg>';
+  return '<svg class="wi" viewBox="4 4 40 44">'+s+'</svg>';
 }
 var WTXT={0:'Jasno',1:'Skoro jasno',2:'Polojasno',3:'Zataženo',45:'Mlha',48:'Námraza a mlha',51:'Slabé mrholení',53:'Mrholení',55:'Silné mrholení',56:'Mrznoucí mrholení',57:'Mrznoucí mrholení',61:'Slabý déšť',63:'Déšť',65:'Silný déšť',66:'Mrznoucí déšť',67:'Mrznoucí déšť',71:'Slabé sněžení',73:'Sněžení',75:'Silné sněžení',77:'Sněhová zrna',80:'Přeháňky',81:'Přeháňky',82:'Silné přeháňky',85:'Sněhové přeháňky',86:'Sněhové přeháňky',95:'Bouřka',96:'Bouřka s kroupami',99:'Bouřka s kroupami'};
+
+/* ====== VZHLED ======
+   auto = tmavý od západu do východu slunce (časy z předpovědi počasí), jinak pevně světlý / tmavý. */
+function sunMin(k,def){var w=WX||LS.get('wx',null),a=w&&w.daily&&w.daily[k];if(!a||!a[0])return def;var d=pTime(a[0]);return d.getHours()*60+d.getMinutes()}
+function applyTheme(){
+  var m=LS.get('theme','auto'),n=new Date(),x=n.getHours()*60+n.getMinutes(),up=sunMin('sunrise',7*60),dn=sunMin('sunset',18*60);
+  var dark=m==='dark'||(m!=='light'&&(x<up||x>=dn));
+  document.documentElement.className=dark?'dark':'';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0b0d10':'#eef1f5';
+  var B=$('themeSeg').children;for(var i=0;i<B.length;i++)B[i].className=B[i].getAttribute('data-m')===m?'act':'';
+  function f(v){return Math.floor(v/60)+':'+pad(v%60)}
+  $('themeNote').textContent=m==='auto'?'Tmavý od západu do východu slunce, dnes '+f(dn)+' až '+f(up)+'.':'Platí pořád, dokud to tady nezměníš.';
+}
+$('themeSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;LS.set('theme',m);applyTheme()});
 
 /* ====== HODINY ====== */
 function tick(){
@@ -292,6 +333,7 @@ function tick(){
 }
 var lastAuto=null;
 function minute(n){
+  applyTheme();
   drawNowLine();if(window.renderRemindHook)renderRemindHook();
   var h=n.getHours(), isN=CFG.nightFrom>CFG.nightTo?(h>=CFG.nightFrom||h<CFG.nightTo):(h>=CFG.nightFrom&&h<CFG.nightTo);
   if(isN!==lastAuto){lastAuto=isN;night(isN)}
@@ -453,6 +495,7 @@ function demoWeather(){
 function pTime(s){var a=s.split(/[-T:]/);return new Date(+a[0],a[1]-1,+a[2],+(a[3]||0),+(a[4]||0))}
 function renderWeather(note){
   if(!WX)return;
+  applyTheme();
   var c=WX.current,D=WX.daily;
   $('place').textContent=$('place2').textContent='Počasí · '+CFG.place.name;
   $('wxNote').textContent=$('wxNote2').textContent=note;
@@ -481,14 +524,14 @@ function drawHourly(id,hours,step){
   for(i=0;i<n;i++){line+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(T[i]).toFixed(1);
     var pp=P[i]||0;if(pp>0)bars+='<rect x="'+(X(i)-3)+'" y="'+(Hh-bot+4-pp/100*0)+'" width="6" height="0"/>';
     if(i%step===0){var tt=pTime(Hr.time[s+i]);
-      lab+='<text x="'+X(i)+'" y="'+(Y(T[i])-9)+'" text-anchor="middle" font-size="14" font-weight="600" fill="#1b1f24">'+Math.round(T[i])+'°</text>'+
-           '<text x="'+X(i)+'" y="'+(Hh-6)+'" text-anchor="middle" font-size="12" fill="#6b7380">'+(i?tt.getHours()+':00':'teď')+'</text>';
-      if(pp>=20)lab+='<text x="'+X(i)+'" y="'+(Hh-22)+'" text-anchor="middle" font-size="11" fill="#3a8ee6">'+pp+'%</text>';
-      dots+='<circle cx="'+X(i)+'" cy="'+Y(T[i])+'" r="3.5" fill="#fff" stroke="#f28c28" stroke-width="2"/>';
+      lab+='<text x="'+X(i)+'" y="'+(Y(T[i])-9)+'" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink)">'+Math.round(T[i])+'°</text>'+
+           '<text x="'+X(i)+'" y="'+(Hh-6)+'" text-anchor="middle" font-size="12" style="fill:var(--mute)">'+(i?tt.getHours()+':00':'teď')+'</text>';
+      if(pp>=20)lab+='<text x="'+X(i)+'" y="'+(Hh-22)+'" text-anchor="middle" font-size="11" style="fill:var(--cold)">'+pp+'%</text>';
+      dots+='<circle cx="'+X(i)+'" cy="'+Y(T[i])+'" r="3.5" style="fill:var(--card);stroke:var(--warm)" stroke-width="2"/>';
     }}
   var area=line+'L'+X(n-1)+' '+(Hh-bot)+'L'+X(0)+' '+(Hh-bot)+'Z';
-  box.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28c28" stop-opacity=".28"/><stop offset="1" stop-color="#f28c28" stop-opacity="0"/></linearGradient></defs>'+
-    '<path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" stroke="#f28c28" stroke-width="2.5" stroke-linejoin="round"/>'+dots+lab+'</svg>';
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--warm)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--warm)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" style="stroke:var(--warm)" stroke-width="2.5" stroke-linejoin="round"/>'+dots+lab+'</svg>';
 }
 
 /* ====== ÚKOLY, NÁKUP A NÁPADY Z TELEGRAM BOTA ======
