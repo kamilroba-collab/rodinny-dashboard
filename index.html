@@ -90,6 +90,8 @@ h2 b{color:var(--ink);font-weight:600}
 .ev em{font-style:normal;color:var(--mute);width:44px;flex:none;font-variant-numeric:tabular-nums}
 .ev b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
 .empty{font-size:13px;color:var(--faint)}
+/* první načtení na novém zařízení: neukazovat „nic“, dokud data nepřišla */
+.loading .empty,.loading .wcol h3:last-child:after{visibility:hidden}
 
 /* počasí */
 .wtop{display:flex;flex:1;min-height:0}
@@ -447,15 +449,25 @@ function guessWho(title,def){var best=null,pos=1e9;for(var k in CFG.people){var 
 function setEvents(list,src){
   EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay}})
     .sort(function(a,b){return a.start-b.start});
-  CALSRC=src;renderWeek();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
+  CALSRC=src;loaded();renderWeek();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
 }
+// Po otevření: s adresou hned ukázat naposledy načtená data (ukázková jen bez adresy), čerstvá přijdou z loadCalendar.
+function startData(){
+  if(!LS.get('calUrl','')){BOT=sampleBot();return}
+  var c=LS.get('calCache',null),b=LS.get('botCache',null);
+  EVENTS=[];CALSRC='načítá se…';
+  if(c&&c.events)setEvents(c.events,'obnovuje se…');
+  else{$('main').className='loading'}
+  if(!b){BOT={loading:true};BOTNOTE='načítá se…'}
+}
+function loaded(){$('main').className='';if(BOT.loading){BOT={waiting:true};BOTNOTE='';renderBot()}}
 function loadCalendar(){
   var url=LS.get('calUrl','');if(!url){CALSRC='ukázková data';renderWeek();return}
   var cb='calCb'+Date.now(),sc=document.createElement('script'),done=false;
   function clean(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
-  function fail(){if(done)return;done=true;clean();var c=LS.get('calCache',null);if(c)setEvents(c.events,'offline, poslední data');else{CALSRC='kalendář se nenačetl';renderWeek()}}
+  function fail(){if(done)return;done=true;clean();var c=LS.get('calCache',null);if(c)setEvents(c.events,'offline, poslední data');else{CALSRC='kalendář se nenačetl';loaded();renderWeek()}}
   window[cb]=function(d){if(done)return;done=true;clean();
-    if(!d||d.error||!d.events){CALSRC='chyba: '+(d&&d.error||'neznámá');renderWeek();return}
+    if(!d||d.error||!d.events){CALSRC='chyba: '+(d&&d.error||'neznámá');loaded();renderWeek();return}
     LS.set('calCache',d);if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setEvents(d.events,'');if('bot' in d)setBot(d.bot)};
   sc.onerror=fail;setTimeout(fail,20000);
   sc.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb+'&_='+Date.now();
@@ -750,7 +762,8 @@ function renderRemind(){
 function sysState(){
   var r={level:'',rows:[],mailWarn:''};if(BOT.sample||!LS.get('calUrl','')){r.rows.push(['Bot','<span class="warn">bez adresy v Nastavení</span>']);return r}
   var m=Math.round((Date.now()-(BOT.updated||0))/60000),S=BOT.status||{};
-  if(BOT.waiting){r.level='bad';r.rows.push(['Bot na ZBooku','<span class="bad">zatím se neozval</span>'])}
+  if(BOT.loading)r.rows.push(['Bot na ZBooku','načítá se…']);
+  else if(BOT.waiting){r.level='bad';r.rows.push(['Bot na ZBooku','<span class="bad">zatím se neozval</span>'])}
   else{var bad=m>15;if(bad)r.level='bad';
     r.rows.push(['Bot na ZBooku',bad?'<span class="bad">neodpovídá '+ago(m)+' – je ZBook zapnutý a na Wi-Fi?</span>':'<span class="ok">běží</span> · ozval se před '+(m<1?'chvílí':ago(m))]);
     if(S.started)r.rows.push(['Spuštěn',fmtWhen(S.started)+(S.version?' · verze '+esc(S.version):'')]);
@@ -846,7 +859,7 @@ $('saveSet').addEventListener('click',function(){var cu=$('calUrl').value.trim()
 $('reload').addEventListener('click',function(){location.reload()});
 
 /* ====== START ====== */
-if(!LS.get('calUrl',''))BOT=sampleBot();
+startData();
 if(PHONE.matches){fillSet();$('calLbl').textContent=$('calLbl').textContent.replace('tomto iPadu','tomto telefonu')}
 renderWeek();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
 setInterval(tick,1000);
