@@ -213,7 +213,7 @@ h2 b{color:var(--ink);font-weight:600}
 
   /* pořadí sekcí = pořadí ikon na liště */
   #clock{order:1}#v-cal{order:2}#weather{order:3}#v-wx{order:4}#v-tasks{order:5}#bottom>.card{order:6}
-  #v-reg{order:7}#v-shop{order:8}#v-meal{order:9}#v-house{order:10}#v-ideas{order:11}#v-set{order:12}
+  #v-reg{order:7}#v-shop{order:8}#v-meal{order:9}#v-tips{order:10}#v-house{order:11}#v-ideas{order:12}#v-set{order:13}
 
   #nav{position:fixed;left:0;right:0;bottom:0;width:auto;z-index:5;flex-direction:row;background:var(--card);border-top:1px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
   /* velké ikony, lišta se posouvá prstem do strany; 68 px nechá na kraji vykouknout další ikonu */
@@ -268,6 +268,7 @@ h2 b{color:var(--ink);font-weight:600}
     <button data-v="reg" aria-label="Pravidelné úkoly"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
     <button data-v="shop" aria-label="Nákup"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg></button>
     <button data-v="meal" aria-label="Jídelníček"><svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></button>
+    <button data-v="tips" aria-label="Výlety a domácí zábava"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
     <button data-v="house" aria-label="Dům"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
     <button data-v="ideas" aria-label="Nápady"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
     <div class="sp"></div>
@@ -306,6 +307,7 @@ h2 b{color:var(--ink);font-weight:600}
       <div class="col" id="mealDays"></div>
       <div class="col"><h3 id="ingTitle">Suroviny</h3><p class="note" style="margin:-4px 0 8px">Klepnutím přidáš na nákupní seznam.</p><div class="chips" id="ingChips"></div><button class="btn" id="ingAll" style="margin-top:4px">Přidat vše do nákupu</button></div>
     </div></div></section>
+    <section class="view" id="v-tips"><div class="card full"><h2><b>Výlety a domácí zábava</b><span class="note" id="note-tips"></span></h2><div class="cols" id="tipCols"></div></div></section>
     <section class="view" id="v-house"><div class="card full"><h2><b>Dům – pošta ke stavbě</b><span class="note" id="note-house"></span></h2><div class="cols">
       <div class="col"><h3>Nové e-maily</h3><div id="mailList"></div></div>
       <div class="col" id="digest"></div>
@@ -596,6 +598,7 @@ function sampleBot(){return {sample:true,
   shopping:[{id:1,text:'mléko',by:'Bětka'},{id:2,text:'rohlíky',by:'Kamil'},{id:3,text:'banány',by:'Bětka'}],ideas:[{id:1,text:'Připomínat odvoz odpadu',by:'Kamil'}],
   meal:{created:new Date().toISOString(),days:[{den:'Po',jidlo:'Kuřecí rizoto',recept_id:1},{den:'Út',jidlo:'Čočková polévka',recept_id:null},{den:'St',jidlo:'Palačinky',recept_id:2}],shopping:['kuřecí prsa','rýže','čočka','vejce','mouka']},
   recipes:[{id:1,name:'Kuřecí rizoto',ingredients:['kuřecí prsa','rýže','cibule','hrášek']},{id:2,name:'Palačinky',ingredients:['mouka','mléko','vejce','džem']}],
+  tips:[{id:1,kind:'vylet',name:'Zoo',place:'Praha',setting:'venku',length:'celý den',age:'',things:'',note:'',last:''},{id:2,kind:'vylet',name:'Aquapark',place:'',setting:'uvnitr',length:'půl dne',age:'od 1 roku',things:'',note:'vstupenky předem',last:'2026-11-14'},{id:3,kind:'doma',name:'Přesypávání rýže',place:'',setting:'',length:'20 min',age:'',things:'mísa, lžičky',note:'',last:''},{id:4,kind:'doma',name:'Bunkr z dek',place:'',setting:'',length:'1 h',age:'',things:'deky, židle',note:'',last:'2026-12-20'}],
   mail:{ok:true,checked:Date.now()-6e5,expires:Date.now()+5*864e5,recent:[{from:'Stavební firma',subject:'Harmonogram prací na leden',ts:Date.now()-36e5,unread:true},{from:'Projektant',subject:'Úprava výkresu základů',ts:Date.now()-864e5,unread:false}],
     digest:{ts:Date.now()-2*864e5,shrnuti:'Ukázka: stavební firma posílá harmonogram, projektant čeká na schválení výkresu.',terminy:[{popis:'Předání staveniště',datum:null,poznamka:''}],dulezite:[],ceka_na_odpoved:[{od:'Projektant',predmet:'Výkres základů',proc:'schválení změny'}],nabidky:[]}},
   status:{version:'ukázka',started:Date.now()-864e5,calendar:true,mail:true},updated:Date.now()}}
@@ -718,6 +721,19 @@ $('ingChips').addEventListener('click',function(e){var k=e.target.getAttribute('
 $('ingAll').addEventListener('click',function(){var L=ingList().items.filter(function(t){return !onList(t)}),i=0;
   (function next(){if(i<L.length){addShop(L[i++]);setTimeout(next,700)}})()});
 
+/* ====== VÝLETY A DOMÁCÍ ZÁBAVA (z bota: /vylety, /doma; jen čtení) ====== */
+function renderTips(){
+  var T=BOT.tips||[];
+  $('note-tips').textContent=botNote();
+  $('tipCols').innerHTML=[['vylet','Výlety','Zatím žádné. Napiš botovi třeba „tip na výlet: zoo Praha, venku, celý den“.'],['doma','Domácí zábava','Zatím žádná. Napiš botovi třeba „aktivita: přesypávání rýže, 20 minut“.']].map(function(k){
+    var L=T.filter(function(t){return t.kind===k[0]});
+    return '<div class="col"><h3>'+k[1]+(L.length?' ('+L.length+')':'')+'</h3>'+(L.length?L.map(function(t){
+      var d=t.last?t.last.split('-'):null;
+      var a=[t.place,{venku:'venku',uvnitr:'uvnitř',oboji:'venku i uvnitř'}[t.setting],t.length,t.age,d?'naposledy '+(+d[2])+'. '+(+d[1])+'. '+d[0]:''].filter(Boolean).join(' · ');
+      var b=[t.things?'Potřeba: '+t.things:'',t.note].filter(Boolean).join(' · ');
+      return '<div class="row">'+esc(t.name)+(a?'<small>'+esc(a)+'</small>':'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>'}).join(''):'<p class="empty">'+k[2]+'</p>')+'</div>'}).join('');
+}
+
 /* ====== DŮM: POŠTA KE STAVBĚ (jen čtení, bot posílá hlavičky a poslední souhrn) ====== */
 function fmtDate(d){return d.getDate()+'. '+(d.getMonth()+1)+'.'}
 function fmtWhen(ms){var d=new Date(ms),t=sod(new Date()),x=Math.round((sod(d)-t)/864e5);
@@ -792,7 +808,7 @@ function renderStatus(){var S=sysState();
   $('statDot').className='dot'+(S.level?' '+S.level:'');
   $('statBox').innerHTML=S.rows.map(function(r){return '<div class="stat"><span>'+r[0]+'</span><div>'+r[1]+'</div></div>'}).join('');
 }
-function renderBot(){renderTasks();renderRegular();renderMeal();renderHouse();renderRemind();renderStatus()}
+function renderBot(){renderTasks();renderRegular();renderMeal();renderTips();renderHouse();renderRemind();renderStatus()}
 
 /* ====== NAVIGACE ====== */
 var cur='home';
@@ -803,7 +819,7 @@ function show(v){
   if(v==='wx')drawHourly('hChart2',48,3);
   if(v==='home'){drawHourly('hChart',24,3)}
   if(v==='cal')renderCalFull();
-  if(v==='tasks'||v==='reg'||v==='shop'||v==='ideas'||v==='meal'||v==='house'||v==='set')renderBot();
+  if(v==='tasks'||v==='reg'||v==='shop'||v==='ideas'||v==='meal'||v==='tips'||v==='house'||v==='set')renderBot();
   if(v==='set')fillSet();
   clearTimeout(show.t);if(v!=='home')show.t=setTimeout(function(){show('home')},3*60*1000); // po 3 min zpět domů
 }
@@ -813,7 +829,7 @@ function night(on){$('night').className=on?'on':''}
 $('night').addEventListener('click',function(){night(false)});
 
 /* ====== TELEFON: SKOK NA SEKCI A ZVÝRAZNĚNÍ IKONY ====== */
-var SECT=[['home','#clock'],['cal','#v-cal'],['wx','#weather'],['tasks','#v-tasks'],['reg','#bottom>.card'],['shop','#v-shop'],['meal','#v-meal'],['house','#v-house'],['ideas','#v-ideas'],['set','#v-set']];
+var SECT=[['home','#clock'],['cal','#v-cal'],['wx','#weather'],['tasks','#v-tasks'],['reg','#bottom>.card'],['shop','#v-shop'],['meal','#v-meal'],['tips','#v-tips'],['house','#v-house'],['ideas','#v-ideas'],['set','#v-set']];
 var jumped=false,spyT=0;
 var marked='home';
 function mark(v){
