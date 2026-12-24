@@ -40,7 +40,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-input{font:inherit;font-size:16px}
+input,textarea,select{font:inherit;font-size:16px;color:inherit;-webkit-user-select:text;user-select:text}
 #app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;padding:12px 12px 12px 0}
 
 /* boční lišta */
@@ -190,6 +190,42 @@ h2 b{color:var(--ink);font-weight:600}
 .seg button.act{background:var(--accbg);color:var(--acc);font-weight:600}
 .res button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--soft2);margin-top:6px}
 
+/* úpravy: podržení prstu, okno, hláška dole */
+[data-e]{-webkit-touch-callout:none;transition:transform .2s}
+[data-e].hold{transform:scale(.96)}
+.wait{opacity:.6}
+#dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:7;padding:24px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#dlg.on{display:block}
+#dlgBox{max-width:560px;margin:0 auto;background:var(--card);border-radius:var(--r);padding:20px}
+#dlgBox h3{margin:0 0 4px;font-size:20px}
+#dlgBox p{margin:0 0 6px;font-size:15px;color:var(--mute)}
+#dlgBox label,#dlgBox .lb{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+#dlgBox input,#dlgBox textarea,#dlgBox select{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft2);-webkit-appearance:none;appearance:none}
+#dlgBox textarea{height:96px;resize:none}
+#dlgBox textarea.big{height:220px}
+#dlgBox .two{display:flex}
+#dlgBox .two>*{flex:1}
+#dlgBox .two>*+*{margin-left:10px}
+.pick{display:flex;flex-wrap:wrap;margin:0 -3px}
+.pick button{flex:1 0 auto;min-width:46px;height:44px;margin:3px;padding:0 12px;border-radius:10px;background:var(--soft);color:var(--mute)}
+.pick button.act{background:var(--accbg);color:var(--acc);font-weight:600}
+#fMonths button{flex:0 0 calc(16.66% - 6px);min-width:0;padding:0}
+#dlgErr{color:var(--now)!important;margin-top:12px!important}
+#dlgErr:empty{display:none}
+.acts{display:flex;margin-top:18px}
+.acts button{flex:1;height:50px;border-radius:12px;font-weight:600;background:var(--soft)}
+.acts button+button{margin-left:10px}
+.acts .main{background:var(--acc);color:var(--onacc)}
+.acts .del{color:var(--now)}
+.acts .del.main{background:var(--now);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;-webkit-transform:translateX(-50%);transform:translateX(-50%);display:none;align-items:center;max-width:calc(100% - 24px);width:max-content;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 18px;font-size:16px;z-index:8;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#toast.on{display:flex}
+#toast button{margin:-6px -8px -6px 14px;padding:10px 14px;border-radius:10px;font-weight:700;border:1px solid currentColor;flex:none}
+.trow{display:flex;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trow>div{flex:1}
+.trow small{display:block;font-size:13px;color:var(--mute)}
+.trow button{flex:none;margin-left:12px;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}
+
 /* noční režim */
 #night{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#5c6470;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9}
 #night.on{display:flex}
@@ -254,6 +290,9 @@ h2 b{color:var(--ink);font-weight:600}
   .rrow em{width:96px;margin-right:8px}
   .hchart svg{overflow:visible}
   #citySearch{flex:none}
+  #toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+  #dlg{padding:12px 10px}
+  #dlgBox{padding:16px}
   .stat>div{flex:1;overflow-wrap:break-word}
 }
 </style>
@@ -316,6 +355,8 @@ h2 b{color:var(--ink);font-weight:600}
     <section class="view" id="v-set"><div class="card full" style="overflow-y:auto"><div class="set">
       <h2><b>Stav systému</b></h2>
       <div id="statBox"></div>
+      <div id="trashPart"><h2 style="margin-top:22px"><b>Koš</b><span class="note">smazané na displeji, 30 dní</span></h2>
+      <div id="trashBox"></div></div>
       <h2 style="margin-top:22px"><b>Nastavení</b></h2>
       <label>Vzhled</label>
       <div class="seg" id="themeSeg"><button data-m="auto">Automaticky</button><button data-m="light">Světlý</button><button data-m="dark">Tmavý</button></div>
@@ -328,10 +369,12 @@ h2 b{color:var(--ink);font-weight:600}
       <input id="calUrl" type="password" placeholder="https://script.google.com/macros/s/.../exec?key=...">
       <button class="btn" id="saveSet">Uložit</button>
       <button class="btn g" id="reload" style="margin-left:8px">Obnovit stránku</button>
-      <p class="note" style="margin-top:18px">Nastavení se ukládá jen v tomto prohlížeči. Bez adresy kalendáře se ukazují ukázkové události a úkoly. Ze stejné adresy se načítají i úkoly, nákupní seznam a nápady z Telegram bota; odškrtnutí tady se do bota propíše do minuty. Členové rodiny se k událostem a úkolům přiřazují podle jména v textu (např. „Jáchym – fotbal“), podle toho mají i barvu.</p>
+      <p class="note" style="margin-top:18px">Nastavení se ukládá jen v tomto prohlížeči. Bez adresy kalendáře se ukazují ukázkové události a úkoly. Ze stejné adresy se načítají i úkoly, nákupní seznam a nápady z Telegram bota; odškrtnutí a úpravy odtud se do bota propíšou do minuty. Podržením prstu jde položka upravit nebo smazat. Členové rodiny se k událostem a úkolům přiřazují podle jména v textu (např. „Jáchym – fotbal“), podle toho mají i barvu.</p>
     </div></div></section>
   </main>
 </div>
+<div id="dlg"><div id="dlgBox"></div></div>
+<div id="toast"><span id="toastText"></span><button id="toastBtn"></button></div>
 <div id="night"><div id="ntime"></div><div id="ndate"></div><p>Klepnutím se vrátíte</p></div>
 
 <script>
@@ -442,6 +485,7 @@ function sampleCalendar(){
   ad(0,'Svátek: Simona','all');
   ad(3,'Odvoz tříděného odpadu','tata');
   E.sort(function(a,b){return a.start-b.start});
+  E.forEach(function(e,i){e.id='ukazka'+i});
   return E;
 }
 var EVENTS=sampleCalendar(), CALSRC='ukázková data';
@@ -453,7 +497,7 @@ var EVENTS=sampleCalendar(), CALSRC='ukázková data';
 // takže „Bětuška/mamka - zavolat Kamilovi“ patří mamce, ne tátovi.
 function guessWho(title,def){var best=null,pos=1e9;for(var k in CFG.people){var p=CFG.people[k];if(!p.re)continue;var m=title.match(p.re);if(m&&m.index<pos){pos=m.index;best=k}}return best||def||'all'}
 function setEvents(list,src){
-  EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay}})
+  EVENTS=list.map(function(e){return {title:e.title||'(bez názvu)',who:guessWho(e.title||'',e.who),start:new Date(e.start),end:new Date(e.end),allDay:!!e.allDay,id:e.id,rec:!!e.rec,wait:e.wait,src:e.who}})
     .sort(function(a,b){return a.start-b.start});
   CALSRC=src;loaded();renderWeek();renderRemind();renderStatus();if(cur==='cal')renderCalFull();
 }
@@ -469,10 +513,12 @@ function startData(){
 function loaded(){$('main').className='';if(BOT.loading){BOT={waiting:true};BOTNOTE='';renderBot()}}
 function loadCalendar(){
   var url=LS.get('calUrl','');if(!url){CALSRC='ukázková data';renderWeek();return}
+  var seq=SEQ;
   var cb='calCb'+Date.now(),sc=document.createElement('script'),done=false;
   function clean(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
   function fail(){if(done)return;done=true;clean();var c=LS.get('calCache',null);if(c)setEvents(c.events,'offline, poslední data');else{CALSRC='kalendář se nenačetl';loaded();renderWeek()}}
   window[cb]=function(d){if(done)return;done=true;clean();
+    if(seq!==SEQ||INFL)return;   // mezitím se tu něco upravilo, tahle data už jsou stará
     if(!d||d.error||!d.events){CALSRC='chyba: '+(d&&d.error||'neznámá');loaded();renderWeek();return}
     LS.set('calCache',d);if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setEvents(d.events,'');if('bot' in d)setBot(d.bot)};
   sc.onerror=fail;setTimeout(fail,20000);
@@ -494,13 +540,16 @@ function who(k){return CFG.people[k]||CFG.people.all}
 // Barevná dlaždice člena rodiny: podklad, text a sytý proužek vlevo
 function tint(p){return 'background:'+p.bg+';color:'+p.c+';box-shadow:inset 5px 0 '+p.dot}
 
+// Každá událost reaguje na podržení; co změnit nejde, to řekne openEdit.
+function evAttr(e){return ' data-e="event:'+esc(e.id||'')+'"'}
+
 function renderWeek(){
   var h='',t=sod(new Date());
   for(var d=0;d<7;d++){
     var day=addD(t,d),L=evOn(d);
     h+='<div class="wd'+(d===0?' today':'')+'"><h3>'+(d===0?'Dnes':d===1?'Zítra':DN[day.getDay()].charAt(0).toUpperCase()+DN[day.getDay()].slice(1))+' <span>'+day.getDate()+'. '+(day.getMonth()+1)+'.</span></h3>';
     if(!L.length) h+='<div class="empty">Nic naplánováno</div>';
-    L.forEach(function(e){var p=who(e.who);h+='<div class="ev" style="'+tint(p)+'"><em>'+(e.allDay?'celý':hm(e.start))+'</em><b>'+esc(e.title)+'</b></div>'});
+    L.forEach(function(e){var p=who(e.who);h+='<div class="ev'+(e.wait?' wait':'')+'"'+evAttr(e)+' style="'+tint(p)+'"><em>'+(e.allDay?'celý':hm(e.start))+'</em><b>'+esc(e.title)+'</b></div>'});
     h+='</div>';
   }
   $('weekList').innerHTML=h;
@@ -512,10 +561,10 @@ function renderCalFull(){
   for(var d=0;d<7;d++){
     var day=addD(t,d);
     h+='<div class="wcol'+(d?'':' today')+'"><h3>'+(d===0?'Dnes':DN[day.getDay()].charAt(0).toUpperCase()+DN[day.getDay()].slice(1))+'<span>'+day.getDate()+'. '+MN[day.getMonth()]+'</span></h3>';
-    evOn(d).forEach(function(e){var p=who(e.who);h+='<div class="wev" style="'+tint(p)+'"><b>'+esc(e.title)+'</b>'+(e.allDay?'celý den':hm(e.start)+'–'+hm(e.end))+' · '+p.name+'</div>'});
+    evOn(d).forEach(function(e){var p=who(e.who);h+='<div class="wev'+(e.wait?' wait':'')+'"'+evAttr(e)+' style="'+tint(p)+'"><b>'+esc(e.title)+'</b>'+(e.allDay?'celý den':hm(e.start)+'–'+hm(e.end))+' · '+p.name+'</div>'});
     h+='</div>';
   }
-  $('wCols').innerHTML=h;$('calNote2').textContent=CALSRC;
+  $('wCols').innerHTML=h;$('calNote2').textContent=CALSRC||hint();
 }
 
 /* ====== POČASÍ (Open-Meteo, bez klíče) ====== */
@@ -592,33 +641,40 @@ function drawHourly(id,hours,step){
 var KIND={task:{key:'tasks',title:'Úkoly',empty:'Žádné úkoly. Přidáš je v Telegramu: /ukol text'},
           shop:{key:'shopping',title:'Nákup',empty:'Nákupní seznam je prázdný.'},
           idea:{key:'ideas',title:'Nápady',empty:'Žádné nápady. Přidáš je v Telegramu: /napad text'}};
-function sampleBot(){return {sample:true,
+function sampleBot(){return {sample:true,canEdit:true,trash:[],
   regular:[{id:1,text:'Vynést koš',who:'Kamil',kind:'tydne',weekdays:[1,2,3,4,5,6,7],day:null,months:[]},{id:2,text:'Zalít kytky',who:'Bětka',kind:'tydne',weekdays:[1,3,5,7],day:null,months:[]},{id:3,text:'Opsat elektroměr',who:'',kind:'mesicne',weekdays:[],day:1,months:[]},{id:4,text:'Servis kotle',who:'',kind:'rocne',weekdays:[],day:1,months:[10]}],regularDone:[],
   tasks:[{id:1,text:'Kamil: vynést koš',by:'Kamil'},{id:2,text:'Bětka: zalít kytky',by:'Bětka'},{id:3,text:'Objednat dřevo',by:'Kamil'}],
   shopping:[{id:1,text:'mléko',by:'Bětka'},{id:2,text:'rohlíky',by:'Kamil'},{id:3,text:'banány',by:'Bětka'}],ideas:[{id:1,text:'Připomínat odvoz odpadu',by:'Kamil'}],
-  meal:{created:new Date().toISOString(),days:[{den:'Po',jidlo:'Kuřecí rizoto',recept_id:1},{den:'Út',jidlo:'Čočková polévka',recept_id:null},{den:'St',jidlo:'Palačinky',recept_id:2}],shopping:['kuřecí prsa','rýže','čočka','vejce','mouka']},
+  meal:{created:new Date().toISOString(),days:[{id:100,den:'Po',jidlo:'Kuřecí rizoto',recept_id:1},{id:101,den:'Út',jidlo:'Čočková polévka',recept_id:null},{id:102,den:'St',jidlo:'Palačinky',recept_id:2}],shopping:['kuřecí prsa','rýže','čočka','vejce','mouka']},
   recipes:[{id:1,name:'Kuřecí rizoto',ingredients:['kuřecí prsa','rýže','cibule','hrášek']},{id:2,name:'Palačinky',ingredients:['mouka','mléko','vejce','džem']}],
   tips:[{id:1,kind:'vylet',name:'Zoo',place:'Praha',setting:'venku',length:'celý den',age:'',things:'',note:'',last:''},{id:2,kind:'vylet',name:'Aquapark',place:'',setting:'uvnitr',length:'půl dne',age:'od 1 roku',things:'',note:'vstupenky předem',last:'2026-11-14'},{id:3,kind:'doma',name:'Přesypávání rýže',place:'',setting:'',length:'20 min',age:'',things:'mísa, lžičky',note:'',last:''},{id:4,kind:'doma',name:'Bunkr z dek',place:'',setting:'',length:'1 h',age:'',things:'deky, židle',note:'',last:'2026-12-20'}],
   mail:{ok:true,checked:Date.now()-6e5,expires:Date.now()+5*864e5,recent:[{from:'Stavební firma',subject:'Harmonogram prací na leden',ts:Date.now()-36e5,unread:true},{from:'Projektant',subject:'Úprava výkresu základů',ts:Date.now()-864e5,unread:false}],
     digest:{ts:Date.now()-2*864e5,shrnuti:'Ukázka: stavební firma posílá harmonogram, projektant čeká na schválení výkresu.',terminy:[{popis:'Předání staveniště',datum:null,poznamka:''}],dulezite:[],ceka_na_odpoved:[{od:'Projektant',predmet:'Výkres základů',proc:'schválení změny'}],nabidky:[]}},
   status:{version:'ukázka',started:Date.now()-864e5,calendar:true,mail:true},updated:Date.now()}}
 var BOT=LS.get('botCache',null)||sampleBot(), BOTNOTE='', PEND={};
-function setBot(b){BOT=b||{tasks:[],shopping:[],ideas:[],waiting:true};LS.set('botCache',b);BOTNOTE='';renderBot()}
+function setBot(b){
+  if(INFL)return;   // úprava je na cestě, její odpověď přinese novější stav
+  BOT=b||{tasks:[],shopping:[],ideas:[],waiting:true};LS.set('botCache',b);BOTNOTE='';renderBot();
+  showProblems();
+  if(CALDUE&&b&&!b.opsWait){CALDUE=false;loadCalendar()}   // bot už kalendář změnil
+}
 function botNote(){
   if(BOT.sample)return 'ukázka – bez adresy v Nastavení';
   if(BOTNOTE)return BOTNOTE;
   if(BOT.waiting)return 'čeká se na první data z bota';
   var m=Math.round((Date.now()-(BOT.updated||0))/60000);
-  return m>15?'bot neodpovídá '+(m>120?Math.round(m/60)+' h':m+' min'):'';
+  if(m>15)return 'bot neodpovídá '+(m>120?Math.round(m/60)+' h':m+' min');
+  var w=BOT.opsWait?Math.round((Date.now()-BOT.opsWait)/60000):0;
+  return w>=5?'změna čeká na bota '+ago(w):'';
 }
 // Úkoly mají barvu člena, jehož jméno je v textu („Bětka: zavolat…“), bez jména barvu Všichni. Nákup a nápady jsou bez barvy.
 function itemBtn(k,x,cls){var id=k+':'+x.id,p=PEND[id],own=k==='task';
-  return '<button class="task'+cls+(own?' own':'')+(p?' done':'')+'" data-t="'+id+'"'+(own?' style="'+tint(who(guessWho(x.text,'all')))+'"':'')+'><i></i><span>'+esc(x.text)+(cls?'':'<small>'+(p?'klepnutím vrátit':esc(x.by||''))+'</small>')+'</span></button>'}
+  return '<button class="task'+cls+(own?' own':'')+(p?' done':'')+(x.wait?' wait':'')+'" data-t="'+id+'" data-e="'+id+'"'+(own?' style="'+tint(who(guessWho(x.text,'all')))+'"':'')+'><i></i><span>'+esc(x.text)+(cls?'':'<small>'+(p?'klepnutím vrátit':x.wait?'čeká na bota':esc(x.by||''))+'</small>')+'</span></button>'}
 function renderTasks(){
   Object.keys(KIND).forEach(function(k){
     var L=BOT[KIND[k].key]||[];
     $('list-'+k).innerHTML=L.length?L.map(function(x){return itemBtn(k,x,'')}).join(''):'<div class="empty">'+KIND[k].empty+'</div>';
-    $('note-'+k).textContent=botNote();
+    $('note-'+k).textContent=botNote()||(L.length?hint():'');
   });
   var m='',T=BOT.tasks||[],S=BOT.shopping||[];
   m+='<div class="mh">Úkoly</div>'+(T.length?'<div>'+T.map(function(x){return itemBtn('task',x,' sm')}).join('')+'</div>':'<div class="empty">Nic</div>');
@@ -643,8 +699,9 @@ var lists=['regHome','miniTasks','list-task','list-shop','list-idea'];
 for(var li=0;li<lists.length;li++)$(lists[li]).addEventListener('click',onTask);
 function loadBot(){
   if(!LS.get('calUrl',''))return;
+  var seq=SEQ;
   for(var k in PEND)return;   // neobnovovat uprostřed odškrtávání
-  jsonp('only=bot',function(d){if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setBot(d.bot)},function(){BOTNOTE='offline, poslední data';renderBot()});
+  jsonp('only=bot',function(d){if(seq!==SEQ)return;if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setBot(d.bot)},function(){BOTNOTE='offline, poslední data';renderBot()});
 }
 
 /* ====== PRAVIDELNÉ ÚKOLY (z bota: /pravidelne) ======
@@ -669,14 +726,14 @@ function renderRegular(){
     var day=addD(t,i),L=R.filter(function(r){return regularOn(r,day)});
     h+='<h3>'+(i?'Zítra':'Dnes')+' <span>'+DN[day.getDay()]+' '+fmtDate(day)+'</span></h3>';
     h+=L.length?L.map(function(r){var n=occId(r,day),id='regular:'+n,p=regWho(r),dn=D.indexOf(n)>=0;
-      return '<button class="reg'+(dn||PEND[id]?' done':'')+'"'+(dn?'':' data-t="'+id+'"')+' style="'+tint(p)+'"><i></i><span>'+esc(r.text)+'</span><small>'+(PEND[id]?'klepnutím vrátit':p.name)+'</small></button>'}).join(''):'<div class="empty">Nic</div>';
+      return '<button class="reg'+(dn||PEND[id]?' done':'')+(r.wait?' wait':'')+'"'+(dn?'':' data-t="'+id+'"')+' data-e="regular:'+r.id+'" style="'+tint(p)+'"><i></i><span>'+esc(r.text)+'</span><small>'+(PEND[id]?'klepnutím vrátit':p.name)+'</small></button>'}).join(''):'<div class="empty">Nic</div>';
   }
   $('regHome').innerHTML=h;
-  $('regNote').textContent=$('note-reg').textContent=botNote();
+  $('regNote').textContent=botNote();$('note-reg').textContent=botNote()||(R.length?hint():'');
   $('regAll').innerHTML=[['tydne','Každý týden'],['mesicne','Každý měsíc'],['rocne','Každý rok']].map(function(k){
     var L=R.filter(function(r){return r.kind===k[0]});
     return '<div class="col"><h3>'+k[1]+'</h3>'+(L.length?L.map(function(r){var p=regWho(r);
-      return '<div class="rrow"><em>'+regWhen(r)+'</em><span>'+esc(r.text)+'</span><small style="background:'+p.bg+';color:'+p.c+'">'+p.name+'</small></div>'}).join(''):'<p class="empty">Nic. Přidáš větou v Telegramu, třeba „'+{tydne:'každé pondělí vynést koš',mesicne:'vždy 1. v měsíci opsat elektroměr',rocne:'každý rok 1. 10. servis kotle'}[k[0]]+'“.</p>')+'</div>'}).join('');
+      return '<div class="rrow'+(r.wait?' wait':'')+'" data-e="regular:'+r.id+'"><em>'+regWhen(r)+'</em><span>'+esc(r.text)+'</span><small style="background:'+p.bg+';color:'+p.c+'">'+p.name+'</small></div>'}).join(''):'<p class="empty">Nic. Přidáš větou v Telegramu, třeba „'+{tydne:'každé pondělí vynést koš',mesicne:'vždy 1. v měsíci opsat elektroměr',rocne:'každý rok 1. 10. servis kotle'}[k[0]]+'“.</p>')+'</div>'}).join('');
 }
 function sendRegular(id){
   var n=+id.split(':')[1],old=BOT.regularDone||[];
@@ -699,15 +756,15 @@ function renderMeal(){
   if(M&&M.days&&M.days.length){
     h+='<button class="row'+(MEALSEL==null?' sel':'')+'" data-r="">Suroviny na celý jídelníček</button>';
     M.days.forEach(function(d){var r=d.recept_id!=null&&recipeById(d.recept_id);
-      h+='<button class="row'+(r&&MEALSEL===r.id?' sel':'')+'"'+(r?' data-r="'+r.id+'"':'')+'><small>'+esc(d.den)+'</small>'+esc(d.jidlo)+'</button>'});
+      h+='<button class="row'+(r&&MEALSEL===r.id?' sel':'')+(d.wait?' wait':'')+'"'+(d.id?' data-e="meal:'+d.id+'"':'')+(r?' data-r="'+r.id+'"':'')+'><small>'+esc(d.den)+'</small>'+esc(d.jidlo)+'</button>'});
   }else h+='<p class="empty">Zatím žádný jídelníček. V Telegramu napiš /jidelnicek.</p>';
   h+='<h3 style="margin-top:16px">Recepty</h3>';
-  h+=R.length?R.map(function(r){return '<button class="row'+(MEALSEL===r.id?' sel':'')+'" data-r="'+r.id+'">'+esc(r.name)+'</button>'}).join(''):'<p class="empty">Zatím žádné recepty. Pošli botovi fotku jídla nebo „recept: …“.</p>';
+  h+=R.length?R.map(function(r){return '<button class="row'+(MEALSEL===r.id?' sel':'')+(r.wait?' wait':'')+'" data-r="'+r.id+'" data-e="recipe:'+r.id+'">'+esc(r.name)+'</button>'}).join(''):'<p class="empty">Zatím žádné recepty. Pošli botovi fotku jídla nebo „recept: …“.</p>';
   $('mealDays').innerHTML=h;
   var I=ingList();$('ingTitle').textContent=I.title;
   $('ingChips').innerHTML=I.items.length?I.items.map(function(t,i){return '<button class="chip'+(onList(t)?' in':'')+'" data-i="'+i+'">'+esc(t)+'</button>'}).join(''):'<p class="empty">Nic k přidání.</p>';
   $('ingAll').style.display=I.items.length?'':'none';
-  $('note-meal').textContent=botNote()||(M&&M.created?'jídelníček z '+fmtDate(new Date(M.created)):'');
+  $('note-meal').textContent=botNote()||[M&&M.created?'jídelníček z '+fmtDate(new Date(M.created)):'',R.length||(M&&M.days&&M.days.length)?hint():''].filter(Boolean).join(' · ');
 }
 $('mealDays').addEventListener('click',function(e){var el=e.target;while(el&&el!==this&&el.getAttribute('data-r')==null)el=el.parentNode;if(!el||el===this)return;
   var v=el.getAttribute('data-r');MEALSEL=v===''?null:+v;renderMeal()});
@@ -721,17 +778,17 @@ $('ingChips').addEventListener('click',function(e){var k=e.target.getAttribute('
 $('ingAll').addEventListener('click',function(){var L=ingList().items.filter(function(t){return !onList(t)}),i=0;
   (function next(){if(i<L.length){addShop(L[i++]);setTimeout(next,700)}})()});
 
-/* ====== VÝLETY A DOMÁCÍ ZÁBAVA (z bota: /vylety, /doma; jen čtení) ====== */
+/* ====== VÝLETY A DOMÁCÍ ZÁBAVA (z bota: /vylety, /doma) ====== */
 function renderTips(){
   var T=BOT.tips||[];
-  $('note-tips').textContent=botNote();
+  $('note-tips').textContent=botNote()||(T.length?hint():'');
   $('tipCols').innerHTML=[['vylet','Výlety','Zatím žádné. Napiš botovi třeba „tip na výlet: zoo Praha, venku, celý den“.'],['doma','Domácí zábava','Zatím žádná. Napiš botovi třeba „aktivita: přesypávání rýže, 20 minut“.']].map(function(k){
     var L=T.filter(function(t){return t.kind===k[0]});
     return '<div class="col"><h3>'+k[1]+(L.length?' ('+L.length+')':'')+'</h3>'+(L.length?L.map(function(t){
       var d=t.last?t.last.split('-'):null;
       var a=[t.place,{venku:'venku',uvnitr:'uvnitř',oboji:'venku i uvnitř'}[t.setting],t.length,t.age,d?'naposledy '+(+d[2])+'. '+(+d[1])+'. '+d[0]:''].filter(Boolean).join(' · ');
       var b=[t.things?'Potřeba: '+t.things:'',t.note].filter(Boolean).join(' · ');
-      return '<div class="row">'+esc(t.name)+(a?'<small>'+esc(a)+'</small>':'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>'}).join(''):'<p class="empty">'+k[2]+'</p>')+'</div>'}).join('');
+      return '<div class="row'+(t.wait?' wait':'')+'" data-e="tip:'+t.id+'">'+esc(t.name)+(a?'<small>'+esc(a)+'</small>':'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>'}).join(''):'<p class="empty">'+k[2]+'</p>')+'</div>'}).join('');
 }
 
 /* ====== DŮM: POŠTA KE STAVBĚ (jen čtení, bot posílá hlavičky a poslední souhrn) ====== */
@@ -807,8 +864,277 @@ function sysState(){
 function renderStatus(){var S=sysState();
   $('statDot').className='dot'+(S.level?' '+S.level:'');
   $('statBox').innerHTML=S.rows.map(function(r){return '<div class="stat"><span>'+r[0]+'</span><div>'+r[1]+'</div></div>'}).join('');
+  renderTrash();
 }
 function renderBot(){renderTasks();renderRegular();renderMeal();renderTips();renderHouse();renderRemind();renderStatus()}
+
+/* ====== ÚPRAVY A MAZÁNÍ ======
+   Podržení prstu na věci (atribut data-e="druh:číslo") otevře okno. Úprava jde do Apps Scriptu, odkud si ji bot
+   do minuty vyzvedne; tady se ukáže hned a do té doby je zesvětlená (wait). Smazané zůstává 30 dní v koši.
+   Nabízí se, jen když úpravy umí skript i bot (BOT.canEdit). V kalendáři jde měnit jen „Rodina“. */
+var SEQ=0,INFL=0,BASE=null,CALDUE=false,MYOPS=LS.get('myOps',[]);
+var LISTKEY={task:'tasks',idea:'ideas',shop:'shopping',regular:'regular',tip:'tips',recipe:'recipes',day:'days',meal:'days'};
+var KNAME={task:'úkol',idea:'nápad',shop:'nákup',regular:'pravidelný úkol',tip:'tip',recipe:'recept',meal:'jídelníček',event:'termín',day:'svátek nebo narozeniny'};
+function hint(){return BOT.canEdit?'podržením prstu upravíš':''}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function hhmm(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+function bag(k){return k==='meal'?(BOT.meal||{}):BOT}
+function itemsOf(k){return k==='event'?EVENTS:(bag(k)[LISTKEY[k]]||[])}
+function setItems(k,L){if(k==='event')EVENTS=L;else bag(k)[LISTKEY[k]]=L}
+function findItem(k,id){return itemsOf(k).filter(function(x){return String(x.id)===String(id)})[0]||null}
+function redraw(){renderWeek();if(cur==='cal')renderCalFull();renderBot()}
+
+/* hláška dole, volitelně s tlačítkem */
+function toast(text,btn,fn){
+  $('toastText').textContent=text;$('toastBtn').textContent=btn||'';$('toastBtn').style.display=btn?'':'none';
+  $('toastBtn').onclick=function(){$('toast').className='';fn()};
+  $('toast').className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){$('toast').className=''},btn?10000:6000);
+}
+
+/* Odeslání jedné úpravy. Při neúspěchu se displej vrátí k poslednímu potvrzenému stavu. */
+function sendOp(action,k,id,opt){
+  var op=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  while(op.length<8)op+='0';
+  return {op:op,go:function(){
+    if(BOT.sample){sampleOp(action,k,id,op,opt);return}
+    var q='action='+action+'&type='+k+'&id='+encodeURIComponent(id)+'&op='+op+
+      (opt.data?'&data='+encodeURIComponent(JSON.stringify(opt.data)):'')+(opt.ref?'&ref='+opt.ref:'')+(opt.uid?'&uid='+encodeURIComponent(opt.uid):'');
+    SEQ++;INFL++;
+    MYOPS=MYOPS.concat([op]).slice(-30);LS.set('myOps',MYOPS);
+    if(k==='event'||k==='day')CALDUE=true;
+    jsonp(q,function(d){
+      INFL--;
+      if(!d.ok){failed();return}
+      if(INFL){BASE.bot=JSON.stringify(d.bot||BOT);return}
+      if(d.bot)setBot(d.bot);
+    },function(){INFL--;failed()});
+    function failed(){
+      toast('Změnu se nepodařilo odeslat, zkus to prosím znovu.');
+      if(!INFL){BOT=JSON.parse(BASE.bot);EVENTS=BASE.events;redraw();loadBot()}
+    }
+  }};
+}
+// Zapamatovat stav před první neodeslanou změnou (volat dřív, než se tu něco přepíše).
+function keepBase(){if(!INFL)BASE={bot:JSON.stringify(BOT),events:EVENTS.map(function(e){var c={};for(var i in e)c[i]=e[i];return c})}}
+// Ukázka bez adresy: jen tady na displeji, včetně koše.
+function sampleOp(action,k,id,op,opt){
+  if(action==='delete')BOT.trash=[{op:op,kind:k,item:String(id),text:opt.data.label,deleted:Date.now(),was:opt.was}].concat(BOT.trash);
+  if(action==='restore'){
+    var t=BOT.trash.filter(function(x){return x.op===opt.ref})[0];
+    BOT.trash=BOT.trash.filter(function(x){return x.op!==opt.ref});
+    if(t&&t.was&&!findItem(k,id))setItems(k,itemsOf(k).concat([t.was]));
+  }
+  itemsOf(k).forEach(function(x){delete x.wait});redraw();
+}
+function showProblems(){
+  var seen=LS.get('seenProblems',[]);
+  (BOT.problems||[]).forEach(function(p){
+    if(MYOPS.indexOf(p.op)<0||seen.indexOf(p.op)>=0)return;
+    LS.set('seenProblems',seen=seen.concat([p.op]).slice(-30));
+    toast('Změna se neprovedla: '+p.text+'.');CALDUE=true;
+  });
+}
+
+function labelOf(k,x){return k==='event'?x.title:k==='day'?x.name+' – '+(x.kind==='svatek'?'svátek':'narozeniny'):k==='tip'||k==='recipe'?x.name:k==='meal'?x.den+': '+x.jidlo:x.text}
+function doEdit(k,x,data){
+  keepBase();
+  var o=sendOp('edit',k,x.id,{data:data,uid:x.uid});
+  if(k==='event'){x.title=data.title;x.start=new Date(data.s);x.end=new Date(data.e);x.allDay=data.allDay;x.who=guessWho(x.title,x.src);x.wait=Date.now();EVENTS.sort(function(a,b){return a.start-b.start})}
+  else{
+    for(var i in data)if(i in x)x[i]=data[i];
+    if(k==='meal')x.recept_id=null;
+    x.wait=Date.now();
+    if(k==='day')EVENTS.forEach(function(e){if(e.id===x.uid){e.start=new Date(data.s);e.end=new Date(data.e);e.wait=x.wait}});
+  }
+  redraw();o.go();
+}
+function doDelete(k,x){
+  keepBase();
+  var label=labelOf(k,x),o=sendOp('delete',k,x.id,{data:{label:label},uid:x.uid,was:x}),L=itemsOf(k),at=L.indexOf(x);
+  var evs=k==='day'?EVENTS.filter(function(e){return e.id===x.uid}):[];
+  setItems(k,L.filter(function(y){return y!==x}));
+  if(evs.length)EVENTS=EVENTS.filter(function(e){return evs.indexOf(e)<0});
+  redraw();o.go();
+  toast('Smazáno: '+(label.length>40?label.slice(0,40)+'…':label),'Vrátit',function(){
+    keepBase();
+    var back=sendOp('restore',k,x.id,{ref:o.op,uid:x.uid});
+    if(!BOT.sample){
+      var M=itemsOf(k).filter(function(y){return String(y.id)!==String(x.id)});x.wait=Date.now();M.splice(at,0,x);setItems(k,M);
+      if(evs.length)EVENTS=EVENTS.concat(evs).sort(function(a,b){return a.start-b.start});
+      redraw();
+    }
+    back.go();
+  });
+}
+
+/* koš v Nastavení */
+function renderTrash(){
+  $('trashPart').style.display=BOT.canEdit?'':'none';
+  var T=BOT.trash||[];
+  $('trashBox').innerHTML=T.length?T.map(function(t){return '<div class="trow"><div>'+esc(t.text)+'<small>'+(KNAME[t.kind]||'')+' · smazáno '+fmtWhen(t.deleted)+'</small></div><button data-op="'+esc(t.op)+'">Vrátit</button></div>'}).join(''):'<p class="empty">Koš je prázdný.</p>';
+}
+$('trashBox').addEventListener('click',function(e){
+  var op=e.target.getAttribute('data-op');if(!op)return;
+  var t=(BOT.trash||[]).filter(function(x){return x.op===op})[0];if(!t)return;
+  keepBase();
+  var o=sendOp('restore',t.kind,t.item,{ref:op});
+  if(!BOT.sample){BOT.trash=BOT.trash.filter(function(x){return x!==t});renderTrash()}
+  o.go();
+  toast(BOT.sample?'Vráceno: '+t.text:'Vrací se, do minuty bude zpátky: '+t.text);
+});
+
+/* ---- okno ---- */
+var DLG=null; // {k,x,was}
+function closeDlg(){DLG=null;$('dlg').className='';$('dlgBox').innerHTML='';clearTimeout(closeDlg.t);if(document.activeElement)document.activeElement.blur()}
+function keepDlg(){clearTimeout(closeDlg.t);closeDlg.t=setTimeout(closeDlg,5*60*1000)}   // zapomenuté okno zavřít
+function openDlg(html){$('dlgBox').innerHTML=html;$('dlg').className='on';$('dlg').scrollTop=0;keepDlg()}
+function inp(id,label,val,attr){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" autocomplete="off" value="'+esc(val==null?'':val)+'" '+(attr||'')+'>'}
+function area(id,label,val,cls){return '<label for="'+id+'">'+label+'</label><textarea id="'+id+'" class="'+(cls||'')+'">'+esc(val||'')+'</textarea>'}
+function pick(id,label,opts,on,multi){return '<div class="lb">'+label+'</div><div class="pick" id="'+id+'"'+(multi?' data-multi="1"':'')+'>'+opts.map(function(o){return '<button data-v="'+o[0]+'"'+(on.indexOf(o[0])>=0?' class="act"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'}
+function picked(id){var B=$(id).children,r=[];for(var i=0;i<B.length;i++)if(B[i].className==='act')r.push(B[i].getAttribute('data-v'));return r}
+function val(id){return $(id).value.replace(/\s+/g,' ').trim()}
+function nums(a){return a.map(Number)}
+function lastDay(x){return addD(x.end,x.end>x.start?-1:0)}
+
+var FORMS={
+  text:{
+    html:function(x){return area('fText','Text',x.text)},
+    read:function(){return {text:val('fText')}},
+    check:function(d){return d.text?d.text.length>500?'Text je moc dlouhý.':'':'Napiš text, nebo položku smaž.'}},
+  regular:{
+    html:function(x){return inp('fText','Úkol',x.text,'maxlength="120"')+
+      pick('fWho','Kdo',Object.keys(CFG.people).map(function(k){return [k,CFG.people[k].name]}),[guessWho(x.who||'','all')])+
+      pick('fKind','Jak často',[['tydne','Týdně'],['mesicne','Měsíčně'],['rocne','Ročně']],[x.kind])+
+      '<div id="pWeek">'+pick('fDays','Dny',[1,2,3,4,5,6,7].map(function(d){return [d,DS[d%7]]}),x.weekdays,1)+'</div>'+
+      '<div id="pDay">'+inp('fDay','Den v měsíci (31 = poslední)',x.day||1,'type="number" inputmode="numeric" min="1" max="31"')+'</div>'+
+      '<div id="pMonths">'+pick('fMonths','Měsíce',MN.map(function(m,i){return [i+1,(i+1)+'.']}),x.months,1)+'</div>'},
+    sync:function(){var k=picked('fKind')[0];$('pWeek').style.display=k==='tydne'?'':'none';$('pDay').style.display=k==='tydne'?'none':'';$('pMonths').style.display=k==='rocne'?'':'none'},
+    read:function(x){
+      var k=picked('fKind')[0],w=picked('fWho')[0],who_=x.who;
+      if(w!==guessWho(x.who||'','all')){   // stejný štítek, jaký už má ta osoba jinde
+        var same_=(BOT.regular||[]).filter(function(r){return r.who&&guessWho(r.who,'all')===w})[0];
+        who_=w==='all'?'':same_?same_.who:w==='tata'?'Kamil':CFG.people[w].name;
+      }
+      return {text:val('fText'),who:who_,kind:k,weekdays:k==='tydne'?nums(picked('fDays')):[],day:k==='tydne'?null:+val('fDay'),months:k==='rocne'?nums(picked('fMonths')):[]}},
+    check:function(d){
+      if(!d.text)return 'Napiš, co se má udělat.';
+      if(d.kind==='tydne')return d.weekdays.length?'':'Vyber aspoň jeden den.';
+      if(!(d.day>=1&&d.day<=31&&d.day%1===0))return 'Den musí být od 1 do 31.';
+      if(d.kind==='rocne'&&!d.months.length)return 'Vyber aspoň jeden měsíc.';
+      return d.months.length===1&&d.day>new Date(2024,d.months[0],0).getDate()?'Tolik dní ten měsíc nemá.':''},
+    del:'Smaže se celé pravidlo, ne jen jeden den.'},
+  tip:{
+    html:function(x){return inp('fName','Název',x.name,'maxlength="100"')+(x.kind==='vylet'?inp('fPlace','Místo',x.place,'maxlength="80"'):inp('fThings','Co je potřeba',x.things,'maxlength="200"'))+area('fNote','Poznámka',x.note)},
+    read:function(x){var d={name:val('fName'),note:val('fNote')};if(x.kind==='vylet')d.place=val('fPlace');else d.things=val('fThings');return d},
+    check:function(d){return !d.name?'Napiš název.':d.note.length>300?'Poznámka je moc dlouhá.':''}},
+  recipe:{
+    html:function(x){return inp('fName','Název',x.name,'maxlength="100"')+inp('fPortions','Počet porcí',x.portions,'type="number" inputmode="numeric" min="1" max="50"')+area('fIng','Suroviny, každá na svůj řádek',x.ingredients.join('\n'),'big')+'<p style="margin-top:10px">Postup se mění v Telegramu.</p>'},
+    read:function(){var p=val('fPortions');return {name:val('fName'),portions:p?+p:null,ingredients:$('fIng').value.split('\n').map(function(s){return s.replace(/\s+/g,' ').trim()}).filter(Boolean)}},
+    check:function(d){return !d.name?'Napiš název.':d.portions!==null&&!(d.portions>=1&&d.portions<=50&&d.portions%1===0)?'Počet porcí musí být od 1 do 50.':''}},
+  meal:{
+    html:function(x){return area('fMeal',esc(x.den),x.jidlo)},
+    read:function(){return {jidlo:val('fMeal')}},
+    check:function(d){return !d.jidlo?'Napiš jídlo, nebo den smaž.':d.jidlo.length>200?'Text je moc dlouhý.':''}},
+  event:{
+    html:function(x){var e=x.allDay?lastDay(x):x.end;return inp('fTitle','Název',x.title,'maxlength="200"')+
+      pick('fAll','Trvání',[['0','Od–do'],['1','Celý den']],[x.allDay?'1':'0'])+
+      '<div class="lb">Začátek</div><div class="two"><input id="fD1" type="date" value="'+iso(x.start)+'"><input id="fT1" type="time" value="'+(x.allDay?'09:00':hhmm(x.start))+'"></div>'+
+      '<div class="lb">Konec</div><div class="two"><input id="fD2" type="date" value="'+iso(e)+'"><input id="fT2" type="time" value="'+(x.allDay?'10:00':hhmm(x.end))+'"></div>'},
+    sync:function(){var a=picked('fAll')[0]==='1';$('fT1').style.display=$('fT2').style.display=a?'none':''},
+    // Posunutý začátek posune i konec, aby délka zůstala stejná.
+    change:function(t,x){
+      if(t.id!=='fD1'&&t.id!=='fT1'||!$('fD1').value||!$('fT1').value)return;
+      var n=pTime($('fD1').value+'T'+$('fT1').value),o=DLG.from||(x.allDay?pTime(iso(x.start)+'T09:00'):x.start),e=pTime($('fD2').value+'T'+$('fT2').value);
+      // po dnech a minutách, ne po milisekundách, aby nevadila změna letního času
+      var dd=Math.round((sod(n)-sod(o))/864e5),dm=n.getHours()*60+n.getMinutes()-o.getHours()*60-o.getMinutes();
+      e=addD(e,dd);e.setMinutes(e.getMinutes()+dm);
+      if(!isNaN(e)){$('fD2').value=iso(e);$('fT2').value=hhmm(e)}
+      DLG.from=n},
+    read:function(){
+      var a=picked('fAll')[0]==='1',s=$('fD1').value+(a?'':'T'+$('fT1').value),e=$('fD2').value+(a?'':'T'+$('fT2').value);
+      return {title:val('fTitle'),allDay:a,start:s,end:e,s:pTime(s).getTime(),e:(a?addD(pTime(e),1):pTime(e)).getTime()}},
+    check:function(d){return !d.title?'Napiš název.':isNaN(d.s)||isNaN(d.e)?'Vyplň datum a čas.':d.e<=d.s?'Konec musí být po začátku.':d.e-d.s>366*864e5?'Termín je moc dlouhý.':''}},
+  day:{
+    html:function(x){return '<p>'+esc(labelOf('day',x))+'</p><div class="two"><div>'+inp('fDay','Den',x.day,'type="number" inputmode="numeric" min="1" max="31"')+'</div><div><label for="fMonth">Měsíc</label><select id="fMonth">'+
+      MN.map(function(m,i){return '<option value="'+(i+1)+'"'+(x.month===i+1?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div></div>'+
+      (x.kind==='narozeniny'?inp('fYear','Rok narození (nepovinný)',x.year,'type="number" inputmode="numeric" min="1900"'):'')},
+    read:function(x){
+      var d={day:+val('fDay'),month:+$('fMonth').value,year:x.kind==='narozeniny'&&val('fYear')?+val('fYear'):null},t=sod(new Date());
+      var n=new Date(t.getFullYear(),d.month-1,d.day);if(n<t)n=new Date(t.getFullYear()+1,d.month-1,d.day);
+      d.allDay=true;d.s=n.getTime();d.e=addD(n,1).getTime();return d},
+    check:function(d){return !(d.day>=1&&d.day<=new Date(2024,d.month,0).getDate())?'Takový den v měsíci není.':d.year!==null&&!(d.year>=1900&&d.year<=new Date().getFullYear())?'Zkontroluj rok narození.':''}}
+};
+FORMS.task=FORMS.idea=FORMS.shop=FORMS.text;
+
+function openEdit(key){
+  if(!BOT.canEdit||PEND[key]||DLG)return;
+  var i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),x=findItem(k,id);
+  if(k==='event'){
+    if(!x){toast('Tenhle kalendář se tu dá jen číst. Měnit jde jen „Rodina“.');return}
+    if(x.rec){   // svátky a narozeniny z bota jsou v kalendáři jako opakované události
+      var D=(BOT.days||[]).filter(function(d){return d.title===x.title})[0];
+      if(!D){toast('Opakovaný termín jde změnit jen v kalendáři v telefonu.');return}
+      k='day';x=D;x.uid=id;
+    }
+  }
+  if(!x)return;
+  if(id==='0'){toast('Položka se ještě zapisuje, zkus to za minutu.');return}
+  if(x.long||(k==='recipe'&&x.ingredients.length>=60)){DLG={k:k,x:x};askDelete('Text je moc dlouhý na úpravu tady, jde jen smazat.');return}
+  var F=FORMS[k];DLG={k:k,x:x};
+  openDlg('<h3>Upravit</h3>'+F.html(x)+'<p id="dlgErr"></p><div class="acts"><button data-a="save" class="main">Uložit</button><button data-a="ask" class="del">Smazat</button><button data-a="close">Zavřít</button></div>');
+  if(F.sync)F.sync();
+  DLG.was=JSON.stringify(F.read(x));
+}
+function askDelete(note){
+  var F=FORMS[DLG.k];note=note||F.del||'';
+  openDlg('<h3>Opravdu smazat?</h3><p style="color:var(--ink);font-size:17px;margin:10px 0">'+esc(labelOf(DLG.k,DLG.x).slice(0,300))+'</p>'+(note?'<p>'+note+'</p>':'')+'<p>30 dní půjde vrátit z koše v Nastavení.</p><div class="acts"><button data-a="del" class="del main">Smazat</button><button data-a="close">Nechat</button></div>');
+}
+// Co z načtených kalendářů se s upraveným termínem překrývá (celodenní události se nepočítají).
+function clashes(x){return x.allDay?[]:EVENTS.filter(function(e){return e!==x&&!e.allDay&&e.start<x.end&&e.end>x.start})}
+function saveDlg(){
+  var k=DLG.k,F=FORMS[k],x=DLG.x,d=F.read(x),err=F.check(d);
+  if(!err&&encodeURIComponent(JSON.stringify(d)).length>5000)err='Text je na displej moc dlouhý, uprav ho v Telegramu.';
+  if(err){$('dlgErr').textContent=err;return}
+  if(JSON.stringify(d)===DLG.was){closeDlg();return}
+  // Seznamy se mezitím mohly obnovit: upravit věc, která je v nich teď.
+  var now=findItem(k,x.id);closeDlg();
+  if(!now){toast('Mezitím to někdo odškrtl nebo smazal.');return}
+  now.uid=x.uid;doEdit(k,now,d);
+  var c=k==='event'?clashes(now):[];
+  toast(c.length?'Uloženo. Pozor, ve stejnou dobu je: '+c.slice(0,2).map(function(e){return hm(e.start)+' '+e.title}).join(', '):'Uloženo.');
+}
+$('dlg').addEventListener('click',function(e){
+  var t=e.target,a=t.getAttribute('data-a'),P=t.parentNode;keepDlg();
+  if(t===this){if(DLG&&(DLG.was===undefined||JSON.stringify(FORMS[DLG.k].read(DLG.x))===DLG.was))closeDlg();return}   // klepnutí vedle nezahodí rozepsané
+  if(P&&P.className==='pick'){
+    if(P.getAttribute('data-multi'))t.className=t.className?'':'act';
+    else for(var i=0;i<P.children.length;i++)P.children[i].className=P.children[i]===t?'act':'';
+    if(FORMS[DLG.k].sync)FORMS[DLG.k].sync();
+  }
+  if(a==='close')closeDlg();
+  else if(a==='ask')askDelete();
+  else if(a==='save')saveDlg();
+  else if(a==='del'){var k=DLG.k,x=findItem(k,DLG.x.id),u=DLG.x.uid;closeDlg();if(x){x.uid=u;doDelete(k,x)}}
+});
+$('dlg').addEventListener('input',keepDlg);
+$('dlg').addEventListener('change',function(e){if(DLG&&DLG.was!==undefined&&FORMS[DLG.k].change)FORMS[DLG.k].change(e.target,DLG.x)});
+
+/* ---- podržení prstu (0,6 s bez pohybu); klepnutí, které po něm přijde, se zahodí ---- */
+var HOLD=null,HELD=false;
+function holdEnd(){if(!HOLD)return;clearTimeout(HOLD.t);HOLD.el.classList.remove('hold');HOLD=null}
+$('main').addEventListener('pointerdown',function(e){
+  holdEnd();HELD=false;if(!BOT.canEdit||e.button>0||e.isPrimary===false)return;
+  var el=e.target;while(el&&el!==this&&!(el.getAttribute&&el.getAttribute('data-e')))el=el.parentNode;
+  if(!el||el===this)return;
+  HOLD={el:el,x:e.clientX,y:e.clientY,t:setTimeout(function(){var k=el.getAttribute('data-e');holdEnd();HELD=true;openEdit(k)},600)};
+  el.classList.add('hold');
+});
+document.addEventListener('pointermove',function(e){if(HOLD&&Math.abs(e.clientX-HOLD.x)+Math.abs(e.clientY-HOLD.y)>12)holdEnd()});
+document.addEventListener('pointerup',holdEnd);
+document.addEventListener('pointercancel',holdEnd);
+document.addEventListener('pointerdown',function(e){if(!$('main').contains(e.target))HELD=false},true);
+document.addEventListener('click',function(e){if(HELD){HELD=false;e.stopPropagation();e.preventDefault()}},true);
+$('main').addEventListener('contextmenu',function(e){e.preventDefault()});
 
 /* ====== NAVIGACE ====== */
 var cur='home';
