@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodinny bot posta – zásady ochrany soukromí</title>
+<style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;line-height:1.5}</style>
+</head>
+<body>
+<h1>Zásady ochrany soukromí</h1>
+<p>Platí pro aplikaci Rodinny bot posta, soukromého pomocníka jedné rodiny. Platné od 27. 12. 2026.</p>
+<h2>Jaká data aplikace čte</h2>
+<p>S oprávněním gmail.readonly čte e-maily ve schránce, kterou rodina sama připojí: odesílatele, příjemce, předmět, datum, text, názvy příloh a to, zda je zpráva přečtená. Obsah příloh nezpracovává.</p>
+<h2>K čemu je používá</h2>
+<p>Jen k tomu, aby členům rodiny připravila souhrn pošty, termínů a nabídek, návrhy odpovědí a přehled nových e-mailů. Data se neprodávají, nepoužívají k reklamě ani k trénování modelů umělé inteligence.</p>
+<h2>Komu se data předávají</h2>
+<p>Aplikace běží na rodinném počítači a k uvedenému účelu používá tyto služby:</p>
+<ul>
+<li><strong>OpenAI:</strong> přes API dostane texty e-mailů z posledních dní, včetně odesílatele, předmětu, data a názvů příloh, a připraví z nich souhrn. Aplikace posílá požadavky s vypnutým ukládáním odpovědí. OpenAI data zpracovává podle svých podmínek.</li>
+<li><strong>Telegram:</strong> doručí členům rodiny souhrn včetně termínů a návrhů odpovědí.</li>
+<li><strong>Google Apps Script:</strong> přenáší na rodinný displej poslední souhrn bez textů návrhů odpovědí a seznam nových e-mailů (odesílatel, předmět, datum, přečteno či nepřečteno). Přístup je chráněný klíčem.</li>
+<li><strong>Google Kalendář:</strong> termín z e-mailu se zapíše do rodinného kalendáře, jen když to člen rodiny potvrdí tlačítkem.</li>
+</ul>
+<p>Nikomu dalšímu aplikace data nepředává.</p>
+<h2>Co se ukládá</h2>
+<ul>
+<li>Celé texty e-mailů aplikace na rodinném počítači neukládá.</li>
+<li>Na rodinném počítači je uložený poslední souhrn, který nahradí každý další, navržené a potvrzené termíny a přihlašovací token ke schránce.</li>
+<li>Poslední souhrn a seznam nových e-mailů jsou uložené také v Google Apps Scriptu a v prohlížeči zařízení, na kterých si rodina displej otevírá.</li>
+<li>Zprávy se souhrny zůstávají v chatu v Telegramu a potvrzené termíny v kalendáři, dokud je rodina nesmaže.</li>
+</ul>
+<h2>Zrušení přístupu a smazání</h2>
+<p>Přístup lze kdykoli zrušit v nastavení účtu Google v části s připojenými aplikacemi třetích stran. Aplikace pak přestane poštu číst. Dříve uložené souhrny a termíny se tím samy nesmažou, rodina je maže ručně na místech uvedených výše.</p>
+<h2>Pravidla Google</h2>
+<p>Využití údajů získaných z Google API se řídí zásadami <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a> včetně požadavků Limited Use.</p>
+<h2>Kontakt</h2>
+<p>Napište do <a href="https://github.com/kamilroba-collab/rodinny-dashboard/issues">Issues tohoto projektu na GitHubu</a>. Issues jsou veřejné, proto do nich nepište osobní údaje.</p>
+<p><a href="index.html">Zpět</a></p>
+</body>
+</html>
