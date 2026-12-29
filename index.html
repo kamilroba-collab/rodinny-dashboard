@@ -226,6 +226,23 @@ h2 b{color:var(--ink);font-weight:600}
 .trow small{display:block;font-size:13px;color:var(--mute)}
 .trow button{flex:none;margin-left:12px;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}
 
+/* zámek a zadávání PINu; pod nočním režimem, nad vším ostatním */
+#lock{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:none;z-index:8;overflow-y:auto;padding:16px;text-align:center}
+#lock.on{display:flex}
+#lockBox{width:300px;margin:auto}
+#lockTitle{font-size:26px;font-weight:600}
+#lockMsg{min-height:44px;margin:6px 0 4px;color:var(--mute)}
+#lockMsg.bad{color:var(--now);font-weight:600}
+#lockDots{height:20px;margin-bottom:18px;display:flex;justify-content:center}
+#lockDots i{width:14px;height:14px;margin:3px 7px;border-radius:50%;border:2px solid var(--ring)}
+#lockDots i.f{background:var(--acc);border-color:var(--acc)}
+#lockKeys{display:flex;flex-wrap:wrap;justify-content:space-between}
+#lockKeys button{width:88px;height:68px;margin-bottom:12px;border-radius:18px;background:var(--card);font-size:28px;box-shadow:0 1px 3px rgba(0,0,0,.08);touch-action:manipulation}
+#lockKeys button:active{background:var(--accbg)}
+#lockKeys .ok{background:var(--acc);color:var(--onacc);font-size:20px;font-weight:600}
+#lockKeys .ok:disabled,#lock.busy #lockKeys button{opacity:.4}
+#lockCancel{padding:12px 20px;color:var(--mute)}
+
 /* noční režim */
 #night{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#5c6470;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9}
 #night.on{display:flex}
@@ -292,9 +309,12 @@ h2 b{color:var(--ink);font-weight:600}
   #citySearch{flex:none}
   #toast{bottom:calc(82px + env(safe-area-inset-bottom))}
   #dlg{padding:12px 10px}
+  #lock{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
   #dlgBox{padding:16px}
   .stat>div{flex:1;overflow-wrap:break-word}
 }
+/* telefon na šířku: nízké klávesy, ať se vejdou */
+@media (max-height:500px){#lockKeys button{height:44px;margin-bottom:6px}#lockMsg{min-height:22px}#lockDots{margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -361,6 +381,10 @@ h2 b{color:var(--ink);font-weight:600}
       <label>Vzhled</label>
       <div class="seg" id="themeSeg"><button data-m="auto">Automaticky</button><button data-m="light">Světlý</button><button data-m="dark">Tmavý</button></div>
       <p class="note" id="themeNote"></p>
+      <div id="pinPart" style="display:none"><label>PIN</label>
+      <p class="note" id="pinNote" style="margin-top:0"></p>
+      <button class="btn g" id="pinSet" style="margin-top:0"></button>
+      <button class="btn g" id="pinOut" style="margin:0 0 0 8px">Odhlásit toto zařízení</button></div>
       <label for="city">Lokalita pro počasí</label>
       <div style="display:flex"><input id="city" placeholder="Např. Brno" autocomplete="off"><button class="btn" id="citySearch" style="margin:0 0 0 8px">Hledat</button></div>
       <div class="res" id="cityRes"></div>
@@ -375,6 +399,7 @@ h2 b{color:var(--ink);font-weight:600}
 </div>
 <div id="dlg"><div id="dlgBox"></div></div>
 <div id="toast"><span id="toastText"></span><button id="toastBtn"></button></div>
+<div id="lock"><div id="lockBox"><div id="lockTitle"></div><div id="lockMsg"></div><div id="lockDots"></div><div id="lockKeys"></div><button id="lockCancel">Zrušit</button></div></div>
 <div id="night"><div id="ntime"></div><div id="ndate"></div><p>Klepnutím se vrátíte</p></div>
 
 <script>
@@ -511,6 +536,11 @@ function startData(){
   if(!b){BOT={loading:true};BOTNOTE='načítá se…'}
 }
 function loaded(){$('main').className='';if(BOT.loading){BOT={waiting:true};BOTNOTE='';renderBot()}}
+// Adresa dotazu do skriptu; t = token, který zařízení dostalo po zadání PINu.
+function apiUrl(params,cb){
+  var url=LS.get('calUrl',''),t=LS.get('token','');
+  return url+(url.indexOf('?')<0?'?':'&')+(params?params+'&':'')+(t?'t='+t+'&':'')+'callback='+cb+'&_='+Date.now();
+}
 function loadCalendar(){
   var url=LS.get('calUrl','');if(!url){CALSRC='ukázková data';renderWeek();return}
   var seq=SEQ;
@@ -518,11 +548,13 @@ function loadCalendar(){
   function clean(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
   function fail(){if(done)return;done=true;clean();var c=LS.get('calCache',null);if(c)setEvents(c.events,'offline, poslední data');else{CALSRC='kalendář se nenačetl';loaded();renderWeek()}}
   window[cb]=function(d){if(done)return;done=true;clean();
+    if(d&&d.code==='pin'){lock();return}
+    if(d&&d.events)pinState(d.pin);
     if(seq!==SEQ||INFL)return;   // mezitím se tu něco upravilo, tahle data už jsou stará
     if(!d||d.error||!d.events){CALSRC='chyba: '+(d&&d.error||'neznámá');loaded();renderWeek();return}
     LS.set('calCache',d);if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setEvents(d.events,'');if('bot' in d)setBot(d.bot)};
   sc.onerror=fail;setTimeout(fail,20000);
-  sc.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb+'&_='+Date.now();
+  sc.src=apiUrl('',cb);
   document.body.appendChild(sc);
 }
 function jsonp(params,ok,bad){
@@ -530,9 +562,9 @@ function jsonp(params,ok,bad){
   var cb='jp'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script'),done=false;
   function clean(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
   function fail(){if(done)return;done=true;clean();bad()}
-  window[cb]=function(d){if(done)return;done=true;clean();if(!d||d.error){bad();return}ok(d)};
+  window[cb]=function(d){if(done)return;done=true;clean();if(!d||d.error){bad(d);if(d&&d.code==='pin')lock();return}ok(d)};
   sc.onerror=fail;setTimeout(fail,20000);
-  sc.src=url+(url.indexOf('?')<0?'?':'&')+params+'&callback='+cb+'&_='+Date.now();
+  sc.src=apiUrl(params,cb);
   document.body.appendChild(sc);
 }
 function evOn(d){var s=addD(sod(new Date()),d),e=addD(s,1);return EVENTS.filter(function(x){return x.start<e&&x.end>s})}
@@ -698,7 +730,7 @@ function sendDone(id){
 var lists=['regHome','miniTasks','list-task','list-shop','list-idea'];
 for(var li=0;li<lists.length;li++)$(lists[li]).addEventListener('click',onTask);
 function loadBot(){
-  if(!LS.get('calUrl',''))return;
+  if(!LS.get('calUrl','')||LOCKED)return;
   var seq=SEQ;
   for(var k in PEND)return;   // neobnovovat uprostřed odškrtávání
   jsonp('only=bot',function(d){if(seq!==SEQ)return;if(d.birthdays){BDAYS=d.birthdays;LS.set('bdays',BDAYS)}setBot(d.bot)},function(){BOTNOTE='offline, poslední data';renderBot()});
@@ -1136,6 +1168,75 @@ document.addEventListener('pointerdown',function(e){if(!$('main').contains(e.tar
 document.addEventListener('click',function(e){if(HELD){HELD=false;e.stopPropagation();e.preventDefault()}},true);
 $('main').addEventListener('contextmenu',function(e){e.preventDefault()});
 
+/* ====== PIN ======
+   PIN hlídá Apps Script, tahle stránka je jen klávesnice: bez platného tokenu skript nevydá žádná data.
+   Token se po zadání PINu uloží v zařízení, takže se PIN zadává jednou. Bez PINu ve skriptu se nic nemění. */
+var LOCKED=false,PAD=null;   // PAD = {v, fn, home}
+(function(){var h='';['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(function(k){
+  h+='<button data-k="'+k+'"'+(k==='OK'?' class="ok"':k==='⌫'?' aria-label="Smazat číslici"':'')+'>'+k+'</button>'});$('lockKeys').innerHTML=h})();
+function drawPad(){
+  var h='';for(var i=0;i<Math.max(4,PAD.v.length);i++)h+='<i'+(i<PAD.v.length?' class="f"':'')+'></i>';
+  $('lockDots').innerHTML=h;$('lockKeys').querySelector('.ok').disabled=PAD.v.length<4;
+}
+// Zeptá se na PIN a předá ho fn. Zrušit jde všude kromě zamčeného displeje.
+function askPin(title,msg,bad,fn){
+  PAD={v:'',fn:fn};$('lockTitle').textContent=title;$('lockMsg').textContent=msg;$('lockMsg').className=bad?'bad':'';
+  $('lockCancel').style.display=LOCKED?'none':'';$('lock').className='on';drawPad();
+}
+function closePad(){PAD=null;$('lock').className=''}
+function padKey(k){
+  if(!PAD||$('lock').className!=='on')return;   // zavřeno, nebo se čeká na odpověď
+  if(k==='OK'){if(PAD.v.length>=4){$('lock').className='on busy';PAD.fn(PAD.v)}return}
+  PAD.v=k==='⌫'?PAD.v.slice(0,-1):(PAD.v+k).slice(0,8);drawPad();
+}
+$('lockKeys').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(k)padKey(k)});
+$('lockCancel').addEventListener('click',closePad);
+document.addEventListener('keydown',function(e){if(!PAD)return;
+  var k=e.key==='Enter'?'OK':e.key==='Backspace'?'⌫':/^[0-9]$/.test(e.key)?e.key:'';if(k){e.preventDefault();padKey(k)}});
+function pinError(d){
+  if(!d)return 'Nepodařilo se spojit, zkus to znovu.';
+  if(d.code==='wait')return 'Moc špatných pokusů. Zkus to za '+ago(d.min)+'.';
+  if(d.code==='wrong')return 'Nesprávný PIN. '+(d.left===1?'Zbývá 1 pokus.':d.left<5?'Zbývají '+d.left+' pokusy.':'');
+  return d.error||'Něco se nepovedlo, zkus to znovu.';
+}
+function askLogin(err){
+  askPin('Zadej PIN',err||'Na tomhle zařízení stačí jednou.',!!err,function(v){
+    jsonp('action=login&pin='+v,function(d){LS.set('token',d.token);location.reload()},function(d){askLogin(pinError(d))});
+  });
+}
+// Zařízení nemá platný token: smazat i data uložená z minula.
+function lock(){
+  if(LOCKED)return;LOCKED=true;
+  ['token','calCache','botCache','bdays','myOps'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+  LS.set('pinOn',true);
+  Object.keys(PEND).forEach(function(k){clearTimeout(PEND[k]);delete PEND[k]});
+  closeDlg();$('toast').className='';$('main').className='';
+  EVENTS=[];BDAYS=[];BOT={waiting:true};CALSRC='zamčeno';BOTNOTE='';redraw();
+  askLogin();
+}
+// on: true/false podle skriptu, undefined = starší skript, který PIN neumí
+function pinState(on){
+  if(LOCKED){LOCKED=false;closePad()}   // PIN byl mezitím zrušen
+  LS.set('pinOn',!!on);
+  $('pinPart').style.display=on===undefined?'none':'';
+  $('pinNote').textContent=on?'Displej je chráněný PINem. Toto zařízení si ho pamatuje. Změna PINu odhlásí všechna ostatní zařízení.'
+    :'Zatím bez PINu: kdo má odkaz, vidí všechno a může i mazat.';
+  $('pinSet').textContent=on?'Změnit PIN':'Nastavit PIN';$('pinOut').style.display=on?'':'none';
+}
+function newPin(old,err){
+  askPin('Nový PIN',err||'4 až 8 číslic',!!err,function(a){
+    askPin('Nový PIN ještě jednou','',false,function(b){
+      if(a!==b){newPin(old,'PINy se neshodují, zadej ho znovu.');return}
+      jsonp('action=setpin&pin='+a+(old?'&old='+old:''),function(d){
+        LS.set('token',d.token);closePad();pinState(true);toast('PIN je nastavený. Ostatní zařízení si o něj řeknou.');
+      },function(d){if(d&&(d.code==='wrong'||d.code==='wait'))oldPin(pinError(d));else newPin(old,pinError(d))});
+    });
+  });
+}
+function oldPin(err){askPin('Současný PIN',err||'',!!err,function(v){newPin(v)})}
+$('pinSet').addEventListener('click',function(){if(LS.get('pinOn',false))oldPin();else newPin('')});
+$('pinOut').addEventListener('click',function(){jsonp('action=logout',lock,function(d){if(!d||d.code!=='pin')toast('Odhlášení se nepodařilo, zkus to znovu.')})});
+
 /* ====== NAVIGACE ====== */
 var cur='home';
 function show(v){
@@ -1209,6 +1310,7 @@ $('reload').addEventListener('click',function(){location.reload()});
 
 /* ====== START ====== */
 startData();
+if(LS.get('calUrl','')&&LS.get('pinOn',false)&&!LS.get('token',''))lock();
 if(PHONE.matches){fillSet();$('calLbl').textContent=$('calLbl').textContent.replace('tomto iPadu','tomto telefonu')}
 renderWeek();renderBot();window.renderRemindHook=function(){renderRemind();renderStatus()};tick();
 setInterval(tick,1000);
