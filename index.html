@@ -226,6 +226,33 @@ h2 b{color:var(--ink);font-weight:600}
 .trow small{display:block;font-size:13px;color:var(--mute)}
 .trow button{flex:none;margin-left:12px;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}
 
+/* chat s Gustíkem */
+#v-chat .card{padding-bottom:14px}
+#chatClose{display:none}
+#chatLog{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:2px 6px;display:flex;flex-direction:column}
+#chatLog>:first-child{margin-top:auto}
+.msg{flex:none;max-width:78%;align-self:flex-start;margin-bottom:10px}
+.msg.me{align-self:flex-end;text-align:right}
+.msg p{display:inline-block;text-align:left;margin:0;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--soft);font-size:17px;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;max-width:100%}
+.msg.me p{background:var(--accbg);border-radius:16px 16px 5px 16px}
+.msg small{display:block;font-size:12px;color:var(--mute);margin:3px 6px 0}
+.msg.fail small{color:var(--now)}
+.kb{display:flex;margin:6px -3px 0}
+.kb>*{flex:1;margin:0 3px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:15px;font-weight:600;text-decoration:none;overflow-wrap:break-word}
+.kb .wait{opacity:.45}
+.dots{padding:14px 16px!important}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:5px;animation:dots 1.2s infinite}
+.dots i+i{animation-delay:.2s}.dots i+i+i{animation-delay:.4s;margin:0}
+@keyframes dots{0%,60%,100%{opacity:.25}30%{opacity:1}}
+#chatHello{text-align:center;color:var(--mute);margin-bottom:auto;padding:10px 0}
+#chatHello svg{width:64px;height:64px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#chatHello p{margin:6px auto 14px;max-width:460px;font-size:17px;line-height:1.45}
+#chatHello button{margin:4px;padding:11px 16px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:16px}
+#chatForm{display:flex;margin:10px 0 0}
+#chatText{flex:1;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--soft2);-webkit-appearance:none;appearance:none;font-size:17px}
+#chatForm .btn{margin:0 0 0 8px;height:50px;padding:0 20px;border-radius:14px}
+#chatForm .btn:disabled,#chatText:disabled{opacity:.45}
+
 /* zámek a zadávání PINu; pod nočním režimem, nad vším ostatním */
 #lock{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:none;z-index:8;overflow-y:auto;padding:16px;text-align:center}
 #lock.on{display:flex}
@@ -277,6 +304,14 @@ h2 b{color:var(--ink);font-weight:600}
   #nav svg{width:32px;height:32px}
   #nav .dot{top:8px;right:calc(50% - 20px);border-color:var(--card)}
 
+  /* chat s Gustíkem: ne mezi sekcemi, ale přes celou obrazovku nad lištou */
+  #v-chat,#v-chat.on{display:none}
+  .chatting #v-chat{display:flex;position:fixed;top:0;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:4;background:var(--card)}
+  html.chatting,.chatting body{overflow:hidden}
+  #v-chat .card{flex:1;margin:0;border-radius:0;box-shadow:none;padding-top:calc(14px + env(safe-area-inset-top))}
+  #chatClose{display:block;font-size:26px;line-height:1;padding:8px 10px;margin:-8px -8px -8px 8px;color:var(--mute)}
+  .msg{max-width:88%}
+
   h2{font-size:17px}
   #remind div{white-space:normal;font-size:15px}
   .cols,.wcols{display:block;margin:0}
@@ -321,6 +356,7 @@ h2 b{color:var(--ink);font-weight:600}
 <div id="app">
   <nav id="nav">
     <button data-v="home" class="act" aria-label="Domů"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+    <button data-v="chat" aria-label="Napsat Gustíkovi"><svg viewBox="0 0 24 24"><path d="M12 3c5.2 0 9 3.3 9 7.8s-3.8 7.8-9 7.8c-1 0-2-.1-2.9-.4L4.5 21l.9-4.3C3.9 15.3 3 13.2 3 10.8 3 6.3 6.8 3 12 3z"/><path d="M9 8.7v.6M15 8.7v.6M8.7 12.3c1.8 2 4.8 2 6.6 0"/></svg></button>
     <button data-v="cal" aria-label="Kalendář"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-v="wx" aria-label="Počasí"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><path d="M9 1v2M2 9h2M3.9 3.9l1.4 1.4M14.1 3.9l-1.4 1.4"/><path d="M8 20h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 20z"/></svg></button>
     <button data-v="tasks" aria-label="Úkoly"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></button>
@@ -357,6 +393,10 @@ h2 b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <section class="view" id="v-chat"><div class="card full"><h2><b>Gustík</b><span class="note" id="note-chat" style="margin-left:auto"></span><button id="chatClose" aria-label="Zavřít chat">×</button></h2>
+      <div id="chatLog"></div>
+      <form id="chatForm" action="#"><input id="chatText" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="Napiš Gustíkovi…" aria-label="Zpráva pro Gustíka"><button class="btn" id="chatSend">Poslat</button></form>
+    </div></section>
     <section class="view" id="v-cal"><div class="card full"><h2><b>Kalendář na 7 dní</b><span class="note" id="calNote2"></span></h2><div class="wcols" id="wCols"></div></div></section>
     <section class="view" id="v-wx"><div class="card full fwx"><h2><b id="place2">Počasí</b><span class="note" id="wxNote2"></span></h2><div class="hchart" id="hChart2" style="min-height:220px"></div><div id="dRows" style="margin-top:8px"></div></div></section>
     <section class="view" id="v-tasks"><div class="card full"><h2><b>Úkoly domácnosti</b><span class="note" id="note-task"></span></h2><div class="blist" id="list-task"></div></div></section>
@@ -925,8 +965,7 @@ function toast(text,btn,fn){
 
 /* Odeslání jedné úpravy. Při neúspěchu se displej vrátí k poslednímu potvrzenému stavu. */
 function sendOp(action,k,id,opt){
-  var op=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  while(op.length<8)op+='0';
+  var op=newOp();
   return {op:op,go:function(){
     if(BOT.sample){sampleOp(action,k,id,op,opt);return}
     var q='action='+action+'&type='+k+'&id='+encodeURIComponent(id)+'&op='+op+
@@ -1211,6 +1250,7 @@ function lock(){
   LS.set('pinOn',true);
   Object.keys(PEND).forEach(function(k){clearTimeout(PEND[k]);delete PEND[k]});
   closeDlg();$('toast').className='';$('main').className='';
+  CHAT=null;SAY=[];TAPS=[];CHATST={};$('chatText').value='';renderChat();
   EVENTS=[];BDAYS=[];BOT={waiting:true};CALSRC='zamčeno';BOTNOTE='';redraw();
   askLogin();
 }
@@ -1237,6 +1277,110 @@ function oldPin(err){askPin('Současný PIN',err||'',!!err,function(v){newPin(v)
 $('pinSet').addEventListener('click',function(){if(LS.get('pinOn',false))oldPin();else newPin('')});
 $('pinOut').addEventListener('click',function(){jsonp('action=logout',lock,function(d){if(!d||d.code!=='pin')toast('Odhlášení se nepodařilo, zkus to znovu.')})});
 
+/* ====== CHAT S GUSTÍKEM ======
+   Zpráva jde do Apps Scriptu, bot si ji vyzvedne, zpracuje ji jako zprávu z Telegramu a odpověď pošle zpátky.
+   Chat je jeden společný pro všechny displeje; soukromé chaty z Telegramu v něm nejsou.
+   CHAT = {items:[{id,role,text,ts,op,kb}],busy,note} od bota, SAY = co jsme odsud poslali a bot to ještě nemá. */
+var CHAT=null,SAY=[],TAPS=[],CHATST={},CHATOPS=[],chatT=0,chatBusy=false,chatLast=0,chatHtml='';
+var CHATIDEAS=['Co nás čeká tento týden?','Co je na nákupním seznamu?','Kam o víkendu s dětmi?','Co umíš?'];
+function chatOpen(){return !LOCKED&&!document.hidden&&(PHONE.matches?document.documentElement.classList.contains('chatting'):cur==='chat')}
+function newOp(){var op=Date.now().toString(36)+Math.random().toString(36).slice(2,8);while(op.length<8)op+='0';return op}
+function chatSample(){return BOT.sample||!LS.get('calUrl','')}
+function chatWaits(){return SAY.some(function(m){return !m.fail})||TAPS.length>0||!!(CHAT&&CHAT.busy)||(CHATST.wait||[]).length>0}
+// Proč teď nejde psát, nebo ''.
+function chatOff(){return chatSample()||!CHATST.known?'':CHATST.old?'chat potřebuje aktualizaci skriptu':!CHAT?'Gustík o displeji ještě neví, potřebuje aktualizaci':''}
+function renderChat(){
+  var L=((CHAT&&CHAT.items)||[]).concat(SAY.map(function(m){return {role:'user',text:m.text,ts:m.ts,op:m.op,fail:m.fail,mine:1}})),h='';
+  L.forEach(function(m){
+    h+='<div class="msg'+(m.role==='user'?' me':'')+(m.fail?' fail" data-again="'+m.op:'')+'"><p>'+esc(m.text)+'</p>';
+    (m.kb||[]).forEach(function(row){h+='<div class="kb">'+row.map(function(b){
+      if(b.u)return /^https:\/\//.test(b.u)?'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">'+esc(b.t)+'</a>':'';
+      var w=TAPS.some(function(t){return t.msg===m.id&&t.data===b.d});
+      return '<button data-msg="'+m.id+'" data-d="'+esc(b.d)+'"'+(w?' class="wait"':'')+'>'+esc(b.t)+'</button>'}).join('')+'</div>'});
+    h+='<small>'+(m.fail?'neodesláno, klepnutím zkusíš znovu':fmtWhen(m.ts))+'</small></div>';
+  });
+  if(!L.length)h='<div id="chatHello">'+document.querySelector('#nav [data-v="chat"]').innerHTML+'<p>Ahoj, jsem Gustík. Napiš mi, co přidat na nákup, do kalendáře nebo do úkolů, nebo se na něco zeptej. Diktovat jde mikrofonem na klávesnici.</p>'+
+    CHATIDEAS.map(function(t){return '<button data-idea="1">'+t+'</button>'}).join('')+'</div>';
+  if(chatWaits()&&!chatLate())h+='<div class="msg"><p class="dots"><i></i><i></i><i></i></p></div>';
+  if(h!==chatHtml){   // nepřekreslovat zbytečně, ať nezmizí tlačítko pod prstem
+    var g=$('chatLog'),end=g.scrollHeight-g.scrollTop-g.clientHeight<60||!chatHtml||SAY.length>0;
+    chatHtml=h;g.innerHTML=h;if(end)g.scrollTop=g.scrollHeight;
+  }
+  var off=chatOff();
+  $('note-chat').textContent=chatSample()?'ukázka – bez adresy v Nastavení':off||(CHATST.err?'nejde se spojit, zkouším dál':chatLate()||'');
+  $('chatText').disabled=$('chatSend').disabled=!!off;
+}
+// Gustík se dlouho neozval: zpráva počká ve frontě, dokud nepoběží ZBook.
+function chatLate(){
+  var t=SAY.concat(TAPS).filter(function(m){return !m.fail}).map(function(m){return m.ts})[0];
+  if(CHATST.seen&&Date.now()-CHATST.seen>4*60000)return 'Gustík teď neodpovídá'+(t||(CHATST.wait||[]).length?', zpráva na něj počká':'');
+  return t&&Date.now()-t>90000?'trvá to déle než obvykle':'';
+}
+function gotChat(d){
+  CHATST={known:true,old:!d.wait,wait:d.wait||[],seen:d.seen};
+  if(d.wait){
+    var had=CHAT&&CHAT.items.length?CHAT.items[CHAT.items.length-1].id:0;CHAT=d.chat;
+    var I=(CHAT&&CHAT.items)||[];
+    if(I.length&&I[I.length-1].id!==had){chatLast=Date.now();chatStay()}
+    SAY=SAY.filter(function(m){return !I.some(function(x){return x.op===m.op})});
+    TAPS=TAPS.filter(function(t){return !t.sent||CHATST.wait.indexOf(t.op)>=0||(CHAT&&CHAT.busy)});
+    var n=CHAT&&CHAT.note,i=n?CHATOPS.indexOf(n.op):-1;
+    if(i>=0){CHATOPS.splice(i,1);toast(n.text)}
+  }
+  renderChat();
+}
+function chatPoll(){
+  clearTimeout(chatT);if(!chatOpen()||chatSample())return;
+  if(!chatBusy){chatBusy=true;
+    jsonp('only=chat&open=1',function(d){chatBusy=false;gotChat(d);next()},function(){chatBusy=false;CHATST.err=true;renderChat();next()})}
+  function next(){clearTimeout(chatT);chatT=setTimeout(chatPoll,chatWaits()&&!chatLate()?1500:Date.now()-chatLast<3*60000?4000:15000)}
+}
+function chatPush(m,q,failed){
+  chatLast=m.ts=Date.now();chatStay();renderChat();
+  jsonp(q+'&op='+m.op,function(d){m.sent=true;if(!d.wait){failed();renderChat();return}gotChat(d);chatPoll()},function(){failed();renderChat()});
+}
+function say(text){
+  text=text.trim();if(!text||chatOff())return;
+  if(chatSample()){
+    CHAT=CHAT||{items:[]};var n=CHAT.items.length;
+    CHAT.items.push({id:n+1,role:'user',text:text,ts:Date.now()},{id:n+2,role:'bot',text:'Tohle je jen ukázka. Odpovím, až bude v Nastavení adresa.',ts:Date.now()});renderChat();return;
+  }
+  var m={op:newOp(),text:text,ts:Date.now()};SAY.push(m);sendSay(m);
+}
+function sendSay(m){m.fail=false;chatPush(m,'action=say&text='+encodeURIComponent(m.text),function(){m.fail=true})}
+$('chatForm').addEventListener('submit',function(e){e.preventDefault();var t=$('chatText');if(!t.value.trim())return;say(t.value);t.value='';t.blur()});
+$('chatLog').addEventListener('click',function(e){
+  var el=e.target;while(el&&el!==this&&!(el.getAttribute('data-d')||el.getAttribute('data-idea')||el.getAttribute('data-again')))el=el.parentNode;if(!el||el===this)return;
+  if(el.getAttribute('data-idea')){say(el.textContent);return}
+  var again=el.getAttribute('data-again');
+  if(again){SAY.forEach(function(m){if(m.op===again)sendSay(m)});return}
+  var t={op:newOp(),msg:+el.getAttribute('data-msg'),data:el.getAttribute('data-d'),ts:Date.now()};
+  if(TAPS.some(function(x){return x.msg===t.msg}))return;   // na předchozí ťuknutí se ještě čeká
+  TAPS.push(t);CHATOPS=CHATOPS.concat([t.op]).slice(-20);
+  chatPush(t,'action=tap&msg='+t.msg+'&data='+encodeURIComponent(t.data),function(){TAPS=TAPS.filter(function(x){return x!==t});toast('Nepodařilo se spojit, zkus to znovu.')});
+});
+// Dokud se v chatu něco děje, nevracet se domů.
+function chatStay(){if(cur==='chat')stay()}
+$('v-chat').addEventListener('pointerdown',chatStay);
+$('chatText').addEventListener('input',chatStay);
+function phoneChat(on){
+  if(document.documentElement.classList.contains('chatting')===on)return;
+  document.documentElement.classList.toggle('chatting',on);
+  if(on){chatHtml='';renderChat();chatPoll()}else{$('chatText').blur();jumped=false;spy()}
+}
+$('chatClose').addEventListener('click',function(){phoneChat(false)});
+// Klávesnice na iPadu a iPhonu stránku nezmenší, jen ji překryje: chat se zkrátí nad ni.
+function chatFit(){
+  var v=window.visualViewport,S=$('v-chat').style,g=$('chatLog');if(!v)return;
+  var kb=window.innerHeight-v.height;
+  if(document.activeElement===$('chatText')&&kb>80){
+    S.top=v.offsetTop+'px';S.bottom=Math.max(0,kb-v.offsetTop-(PHONE.matches?0:12))+'px';g.scrollTop=g.scrollHeight;
+  }else if(S.bottom){S.top=S.bottom='';if(!PHONE.matches)window.scrollTo(0,0)}
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',chatFit);visualViewport.addEventListener('scroll',chatFit)}
+$('chatText').addEventListener('focus',function(){setTimeout(chatFit,350)});
+$('chatText').addEventListener('blur',function(){setTimeout(chatFit,50)});
+
 /* ====== NAVIGACE ====== */
 var cur='home';
 function show(v){
@@ -1248,8 +1392,10 @@ function show(v){
   if(v==='cal')renderCalFull();
   if(v==='tasks'||v==='reg'||v==='shop'||v==='ideas'||v==='meal'||v==='tips'||v==='house'||v==='set')renderBot();
   if(v==='set')fillSet();
-  clearTimeout(show.t);if(v!=='home')show.t=setTimeout(function(){show('home')},3*60*1000); // po 3 min zpět domů
+  if(v==='chat'){chatHtml='';renderChat();chatPoll()}
+  stay();
 }
+function stay(){clearTimeout(show.t);if(cur!=='home')show.t=setTimeout(function(){show('home')},3*60*1000)}   // po 3 min zpět domů
 $('nav').addEventListener('click',function(e){var el=e.target;while(el&&el!==this&&!el.getAttribute('data-v')&&el.id!=='nightBtn')el=el.parentNode;if(!el||el===this)return;
   if(el.id==='nightBtn')night(true);else if(PHONE.matches)jump(el.getAttribute('data-v'));else show(el.getAttribute('data-v'))});
 function night(on){$('night').className=on?'on':''}
@@ -1268,6 +1414,7 @@ function mark(v){
 }
 function SMOOTH(){return 'scrollBehavior' in document.documentElement.style&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
 function jump(v){
+  phoneChat(v==='chat');if(v==='chat'){jumped=true;mark(v);return}
   for(var i=0;i<SECT.length;i++)if(SECT[i][0]===v){
     var y=i?document.querySelector(SECT[i][1]).getBoundingClientRect().top+window.pageYOffset-10:0;
     jumped=true;mark(v);   // ikona drží, dokud člověk sám nezačne rolovat
@@ -1288,6 +1435,7 @@ $('main').addEventListener('touchstart',function(){jumped=false},{passive:true})
 window.addEventListener('wheel',function(){jumped=false},{passive:true});
 // Telefon stránku na pozadí uspí: při odchodu odeslat rozdělaná odškrtnutí, po návratu načíst čerstvá data.
 document.addEventListener('visibilitychange',function(){
+  chatPoll();
   if(!PHONE.matches)return;
   if(document.hidden)Object.keys(PEND).forEach(function(id){clearTimeout(PEND[id]);sendDone(id)});
   else{tick();minute(new Date());loadWeather();loadCalendar()}
